@@ -22,18 +22,18 @@
     clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>toast.hidden=true,2600);
   }
   const face=createFace($("#expression"),$("#chan"),reduce);
-  // Existing text notes use g1. Handwritten notes use g2 and live only in the URL fragment.
+  // g1 text, g2 colored pen, g3 pencil. Only the URL fragment carries the note.
   function encode(bytes){
-    return "#g2."+btoa(String.fromCharCode(...bytes)).replaceAll("+","-").replaceAll("/","_").replace(/=+$/,"");
+    return "#g3."+btoa(String.fromCharCode(...bytes)).replaceAll("+","-").replaceAll("/","_").replace(/=+$/,"");
   }
   function decode(hash){
     if(!hash)return null;
     try{
-      if(!/^#g[12]\.[\w-]{1,8000}$/.test(hash))throw Error();
+      if(!/^#g[123]\.[\w-]{1,8000}$/.test(hash))throw Error();
       const bin=atob(hash.slice(4).replaceAll("-","+").replaceAll("_","/"));
       const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
-      if(hash.startsWith("#g2.")){
-        const strokes=Ink.unpack(bytes);
+      if(!hash.startsWith("#g1.")){
+        const strokes=Ink.unpack(bytes,hash.startsWith("#g2."));
         return {mood:moods[bytes[0]],strokes,note:""};
       }
       const data=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
@@ -99,10 +99,12 @@
   }
   function react(){
     const bug=current.mood==="bug";
-    change("done");
-    face(bug?"tease":current.mood);
+    change("reacting");
     $("#announcer").textContent=bug?"벌레":current.strokes?"손그림 쪽지":current.note;
-    if(game.classList.contains("keys"))$("#again").focus({preventScroll:true});
+    face(bug?"tease":current.mood,()=>{
+      change("done");
+      if(game.classList.contains("keys"))$("#again").focus({preventScroll:true});
+    });
   }
   function take(){
     invited=false;change("taking");hello.hidden=true;current=draw();stage="down";
@@ -215,7 +217,6 @@
     prize.hidden=true;prize.classList.remove("arrive");$("#prank").hidden=true;
     prize.classList.remove("collect");$("#prank").classList.remove("collect");
     drawing.hidden=true;message.replaceChildren();change("ready");hello.hidden=true;
-    if(!reduce)rig.animate([{translate:"0 2%"},{translate:"0 0"}],{duration:240,easing:"ease-out"});
   }
   $("#again").onclick=()=>{
     if(phase!=="done")return;
@@ -237,21 +238,31 @@
   window.addEventListener("hashchange",()=>{gift=decode(location.hash);editor.close();reset()});
   const mood=()=>$('#editor [name="mood"]:checked').value;
   const copy=$("#copy"),share=$("#share"),preview=$("#preview");
-  let labelTimer;
+  const complete=$("#complete"),back=$("#back");
+  let labelTimer,sendURL="";
   const ink=Ink.editor($("#pad"),refresh);
+  function status(s){
+    const el=$("#shareStatus");el.textContent=s;el.hidden=!s;
+  }
   function refresh(){
     const bug=mood()==="bug";
     $("#pad").hidden=bug;$(".bugmsg").hidden=!bug;$(".pens").hidden=bug;
-    link.hidden=true;link.value="";$("#shareStatus").hidden=true;
-    clearTimeout(labelTimer);$("#copy span").textContent="링크 복사";
-    copy.disabled=share.disabled=preview.disabled=!bug&&!ink.hasInk();
-    share.hidden=typeof navigator.share!=="function";
-    copy.classList.toggle("hot",share.hidden);
-    if(bug&&share.hidden)copy.setAttribute("aria-label","벌레 링크 복사");
-    else copy.removeAttribute("aria-label");
+    complete.disabled=preview.disabled=!bug&&!ink.hasInk();
+    status("");
   }
-  function status(s){
-    const el=$("#shareStatus");el.textContent=s;el.hidden=!s;
+  function view(url=""){
+    sendURL=url;
+    const sending=!!url;
+    clearTimeout(labelTimer);$("#copy span").textContent="링크 복사";
+    link.hidden=true;link.value="";
+    editor.classList.toggle("sending",sending);
+    $("#editorTitle").textContent=sending?"링크 보내기":"쪽지쓰기";
+    preview.hidden=$("#compose").hidden=sending;
+    back.hidden=$("#send").hidden=!sending;
+    refresh();
+    $("#finished").hidden=!sending||mood()==="bug";
+    if(sending)$("#pad").hidden=true;
+    editor.scrollTop=0;
   }
   function giftURL(){
     try{
@@ -261,30 +272,48 @@
   }
   $("#make").onclick=()=>{
     if(phase!=="done")return;
-    refresh();editor.showModal();editor.scrollTop=0;$("#close").focus({preventScroll:true});
+    view();editor.showModal();$("#close").focus({preventScroll:true});
   };
   editor.onclick=e=>{if(e.target===editor)editor.close()};
   $("#close").onclick=()=>editor.close();
   editor.onchange=refresh;
-  link.onclick=()=>link.select();
-  copy.onclick=async()=>{
+  complete.onclick=()=>{
     const url=giftURL();if(!url)return;
+    // Use the compressed drawing here so the sender sees exactly what will arrive.
+    const note=decode(new URL(url).hash);
+    if(!note)return;
+    Ink.paint($("#finished"),note.strokes);
+    view(url);copy.focus({preventScroll:true});
+  };
+  back.onclick=()=>{view();complete.focus({preventScroll:true})};
+  link.onclick=()=>link.select();
+  function selectURL(){
+    link.value=sendURL;link.hidden=false;link.focus();link.select();
+  }
+  copy.onclick=async()=>{
+    const url=sendURL;if(!url)return;
     status("");let ok=false;
     try{await navigator.clipboard.writeText(url);ok=true}
     catch{
-      link.value=url;link.hidden=false;link.focus();link.select();
+      if(url!==sendURL||!editor.open)return;
+      selectURL();
       try{ok=document.execCommand("copy")}catch{}
-      if(ok){link.hidden=true;copy.focus({preventScroll:true})}
     }
+    if(url!==sendURL||!editor.open)return;
     if(ok){
+      link.hidden=true;copy.focus({preventScroll:true});
       clearTimeout(labelTimer);$("#copy span").textContent="복사 완료";
       labelTimer=setTimeout(()=>$("#copy span").textContent="링크 복사",1550);
     }else status("주소를 복사해 주세요.");
   };
   share.onclick=async()=>{
-    const url=giftURL();if(!url)return;
+    const url=sendURL;if(!url)return;
+    link.hidden=true;status("");
     try{await navigator.share({title:"하나 먹을래?",url})}
-    catch(e){if(e.name!=="AbortError")status("링크 복사를 이용해 주세요.")}
+    catch(e){
+      if(url!==sendURL||!editor.open||e.name==="AbortError")return;
+      selectURL();status("링크를 복사해 보내 주세요.");
+    }
   };
   preview.onclick=()=>{
     const url=giftURL();if(!url)return;

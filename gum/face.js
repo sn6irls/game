@@ -172,8 +172,12 @@ function createFace(canvas, portrait, reduce) {
       c.clearRect(0,0,1024,890);thumb.style="width:100%;height:100%;border-radius:50%";el.append(thumb);
     });
   }
-  let mode="idle",start=0,frame=0,blinkId,blinkEnd;
+  let mode="idle",start=0,frame=0,blinkId,blinkEnd,onEnd;
   function clear(){c.clearRect(0,0,1024,890)}
+  function finish(){
+    const done=onEnd;
+    onEnd=null;done?.();
+  }
   function animate(now){
     let t=Math.max(0,now-start);
     clear();
@@ -181,7 +185,7 @@ function createFace(canvas, portrait, reduce) {
       if(t<1200){paint("bubble");bubble(t)}
       else {
         paint("tease");confetti(t-1200,"pop");
-        if(t>=1710)return;
+        if(t>=1710)return finish();
       }
     }else if(mode==="shy"){
       // First lingering side glance, look back, then two faster glances.
@@ -190,11 +194,10 @@ function createFace(canvas, portrait, reduce) {
         paint("shy",t,-k);
       }else{
         paint("dizzy",reduce?0:t-4590);confetti(t-4590,"steam");
-        if(t>5590&&reduce)return;
-        if(t>7840)return;
+        if(t>=(reduce?5590:7840))return finish();
       }
     }else if(mode==="smile"){
-      paint("smile");confetti(t,"hearts");if(t>1850)return;
+      paint("smile");confetti(t,"hearts");if(t>=1850)return finish();
     }else return;
     frame=requestAnimationFrame(animate);
   }
@@ -212,9 +215,9 @@ function createFace(canvas, portrait, reduce) {
       else scheduleBlink();
     },first?1450:1750+Math.random()*2700);
   }
-  function set(next){
+  function set(next,done=null){
     clearTimeout(blinkId);clearTimeout(blinkEnd);cancelAnimationFrame(frame);clear();
-    mode=next;start=performance.now();
+    mode=next;start=performance.now();onEnd=done;
     if(mode==="idle")scheduleBlink(true);
     else frame=requestAnimationFrame(animate);
   }

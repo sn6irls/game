@@ -1,8 +1,7 @@
 "use strict";
 // Use the same 512 by 288 drawing space on sender and receiver screens.
 const Ink = (()=>{
-  const palette=["#573842","#d5516f","#426da0","#36856f"];
-  const names=["밤색","장미색","파랑","초록"];
+  const oldPens=["#573842","#d5516f","#426da0","#36856f"];
   const clamp=(x,max)=>Math.max(0,Math.min(max,Math.round(x)));
   const distance=([x,y],[a,b],[c,d])=>{
     const dx=c-a,dy=d-b;
@@ -24,18 +23,57 @@ const Ink = (()=>{
     }
     return points.filter((_,i)=>keep[i]);
   }
+  // Fixed paper grain keeps the same gaps in the lead on every repaint.
+  let grain;
+  function graphite(c){
+    if(grain)return grain;
+    const tile=document.createElement("canvas"),size=192;
+    tile.width=tile.height=size;
+    const ctx=tile.getContext("2d"),image=ctx.createImageData(size,size);
+    let seed=43921;
+    function noise(){
+      seed=(Math.imul(1664525,seed)+1013904223)>>>0;
+      return seed/4294967296;
+    }
+    const flecks=Float32Array.from({length:size*size/4},noise);
+    for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+      const ix=(y*size+x)*4;
+      const tooth=flecks[(y>>1)*(size/2)+(x>>1)];
+      const n=noise()*.68+tooth*.32;
+      image.data[ix]=46;image.data[ix+1]=43;image.data[ix+2]=49;
+      image.data[ix+3]=n<.22?12:Math.min(255,12+330*n);
+    }
+    ctx.putImageData(image,0,0);
+    grain=c.createPattern(tile,"repeat");
+    return grain;
+  }
   function stroke(c,line){
-    const p=line.points;
-    c.strokeStyle=c.fillStyle=palette[line.color];
-    c.lineWidth=5.1;c.lineJoin=c.lineCap="round";c.beginPath();
+    const p=line.points,path=new Path2D();
     const [x,y]=p[0];
-    if(p.length===1){c.arc(x,y,2.55,0,Math.PI*2);c.fill();return}
-    c.moveTo(x,y);
+    path.moveTo(x,y);
     for(let i=1;i<p.length-1;i++){
       const [a,b]=p[i],[u,v]=p[i+1];
-      c.quadraticCurveTo(a,b,(a+u)/2,(b+v)/2);
+      path.quadraticCurveTo(a,b,(a+u)/2,(b+v)/2);
     }
-    c.lineTo(...p[p.length-1]);c.stroke();
+    if(p.length===1)path.lineTo(x+.01,y);
+    else path.lineTo(...p[p.length-1]);
+    c.save();
+    c.lineJoin=c.lineCap="round";
+    if(line.pen){
+      // Preserve the four original ink colors for previously sent g2 links.
+      c.strokeStyle=line.pen;c.lineWidth=5.1;c.stroke(path);
+    }else{
+      c.strokeStyle=graphite(c);
+      // A broad, dry edge, a darker core, and fine broken tracks from the point.
+      c.lineWidth=5.35;c.globalAlpha=.28;c.stroke(path);
+      c.lineWidth=3.15+.26*Math.sin(x+.83*y);c.globalAlpha=.93;c.stroke(path);
+      c.lineWidth=.76;c.globalAlpha=.62;
+      c.setLineDash([5.2,1.3,1.3,2.1,7.6,.9,3,1.8]);
+      c.lineDashOffset=(x+3*y)%19;
+      c.translate(-1.67,-1.19);c.stroke(path);
+      c.translate(2.9,2.51);c.lineDashOffset+=7;c.stroke(path);
+    }
+    c.restore();
   }
   function paint(canvas,lines){
     const c=canvas.getContext("2d");
@@ -56,7 +94,7 @@ const Ink = (()=>{
           const dx=x-px,dy=y-py;
           if(Math.abs(dx)<=7&&Math.abs(dy)<=7)bytes.push((dy+7)*15+dx+7);
           else{
-            const op=px===undefined?232+line.color*4:225;
+            const op=px===undefined?232:225;
             bytes.push(op+(x>>8)*2+(y>>8),x&255,y&255);
           }
           px=x;py=y;
@@ -67,7 +105,7 @@ const Ink = (()=>{
     if(bytes.length>6000)throw new Error("그림이 너무 길어요.");
     return Uint8Array.from(bytes);
   }
-  function unpack(bytes){
+  function unpack(bytes,colored=false){
     if(!bytes.length||bytes.length>6000||bytes[0]>3)throw Error();
     if(bytes[0]===3){if(bytes.length!==1)throw Error();return []}
     const lines=[];
@@ -80,7 +118,12 @@ const Ink = (()=>{
       }else{
         const start=op>=232,code=op-(start?232:225);
         if((start?code>15:code>3)||i+1>=bytes.length)throw Error();
-        if(start){current={color:code>>2,points:[]};lines.push(current)}
+        if(start){
+          if(!colored&&code>3)throw Error();
+          current={points:[]};
+          if(colored)current.pen=oldPens[code>>2];
+          lines.push(current);
+        }
         if(!current)throw Error();
         x=((code&2)<<7)+bytes[i++];y=((code&1)<<8)+bytes[i++];
       }
@@ -91,28 +134,34 @@ const Ink = (()=>{
     return lines;
   }
   function editor(canvas,changed){
-    const colors=document.querySelector("#colors"),undo=document.querySelector("#undo"),erase=document.querySelector("#erase");
-    let lines=[],pen=0,active=null,redraw=0;
+    const pencil=document.querySelector("#pencil"),undo=document.querySelector("#undo"),erase=document.querySelector("#erase");
+    let lines=[],erasing=false,active=null,redraw=0;
     const history=[];
-    const swatches=palette.map((color,i)=>{
-      const button=document.createElement("button");
-      button.type="button";button.className="swatch";button.title=names[i];
-      button.setAttribute("aria-label",names[i]);button.style.setProperty("--pen",color);
-      button.onclick=()=>choose(i);colors.append(button);
-      return button;
-    });
-    function choose(index){
-      pen=index;
-      canvas.classList.toggle("erasing",index===-1);
-      erase.setAttribute("aria-pressed",index===-1);
-      swatches.forEach((btn,i)=>btn.setAttribute("aria-pressed",i===index));
+    // Keep previous marks on a separate layer while a new stroke is in progress.
+    const previous=document.createElement("canvas");
+    previous.width=canvas.width;previous.height=canvas.height;
+    const ctx=canvas.getContext("2d");
+    function choose(tool){
+      if(active)return;
+      erasing=tool===erase;
+      canvas.classList.toggle("erasing",erasing);
+      erase.setAttribute("aria-pressed",erasing);
+      pencil.setAttribute("aria-pressed",!erasing);
+    }
+    function render(){
+      redraw=0;
+      if(!active?.line){paint(canvas,lines);return}
+      ctx.setTransform(canvas.width/512,0,0,canvas.height/288,0,0);
+      ctx.clearRect(0,0,512,288);
+      ctx.drawImage(previous,0,0,512,288);
+      stroke(ctx,active.line);
     }
     function refresh(){
-      paint(canvas,lines);undo.disabled=!history.length;
-      changed(!!lines.length);
+      cancelAnimationFrame(redraw);render();undo.disabled=!history.length;
+      changed();
     }
     function schedule(){
-      if(!redraw)redraw=requestAnimationFrame(()=>{redraw=0;paint(canvas,lines)});
+      if(!redraw)redraw=requestAnimationFrame(render);
     }
     function point(ev){
       const rect=active.rect;
@@ -135,7 +184,12 @@ const Ink = (()=>{
       e.preventDefault();
       canvas.setPointerCapture(e.pointerId);
       active={id:e.pointerId,rect:canvas.getBoundingClientRect(),before:lines.slice()};
-      if(pen>=0){active.line={color:pen,points:[]};lines.push(active.line)}
+      if(!erasing){
+        const layer=previous.getContext("2d");
+        layer.clearRect(0,0,previous.width,previous.height);
+        layer.drawImage(canvas,0,0);
+        active.line={points:[]};lines.push(active.line);
+      }
       point(e);
     };
     canvas.onpointermove=e=>{
@@ -154,9 +208,10 @@ const Ink = (()=>{
     }
     canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=finish;
     canvas.oncontextmenu=e=>e.preventDefault();
-    erase.onclick=()=>choose(pen<0?0:-1);
+    pencil.onclick=()=>choose(pencil);
+    erase.onclick=()=>choose(erase);
     undo.onclick=()=>{if(!active&&history.length){lines=history.pop();refresh()}};
-    choose(0);
+    choose(pencil);
     return {hasInk:()=>lines.length>0,bytes:index=>pack(index===3?[]:lines,index)};
   }
   return {paint,editor,pack,unpack};
