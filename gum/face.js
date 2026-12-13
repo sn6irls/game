@@ -1,6 +1,6 @@
 // Eye masks, lip shapes and effects use the original 1024 px illustration coordinates.
 "use strict";
-function createFace(canvas, portrait, cue, reduce) {
+function createFace(canvas, portrait, reduce) {
   const c = canvas.getContext("2d");
   const tau = Math.PI * 2;
   const clamp = x => Math.max(0, Math.min(1, x));
@@ -172,7 +172,7 @@ function createFace(canvas, portrait, cue, reduce) {
       c.clearRect(0,0,1024,890);thumb.style="width:100%;height:100%;border-radius:50%";el.append(thumb);
     });
   }
-  let mode="idle",start=0,burst=false,frame=0,blinkId,blinkEnd;
+  let mode="idle",start=0,frame=0,blinkId,blinkEnd;
   function clear(){c.clearRect(0,0,1024,890)}
   function animate(now){
     let t=Math.max(0,now-start);
@@ -180,20 +180,18 @@ function createFace(canvas, portrait, cue, reduce) {
     if(mode==="tease"){
       if(t<1200){paint("bubble");bubble(t)}
       else {
-        if(!burst){burst=true;cue("pop")}
         paint("tease");confetti(t-1200,"pop");
         if(t>=1710)return;
       }
     }else if(mode==="shy"){
       // First lingering side glance, look back, then two faster glances.
-      if(t<3650){
-        let k=ease(t/155)-ease((t-1960)/130)+ease((t-2680)/105)-ease((t-3020)/90)+ease((t-3290)/75)-ease((t-3470)/60);
+      if(t<4590){
+        const k=ease(t/95)-ease((t-2910)/105)+ease((t-3250)/100)-ease((t-3800)/90)+ease((t-4020)/75)-ease((t-4420)/70);
         paint("shy",t,-k);
       }else{
-        if(!burst){burst=true;cue("puff")}
-        paint("dizzy",reduce?0:t-3650);confetti(t-3650,"steam");
-        if(t>4650&&reduce)return;
-        if(t>6900)return;
+        paint("dizzy",reduce?0:t-4590);confetti(t-4590,"steam");
+        if(t>5590&&reduce)return;
+        if(t>7840)return;
       }
     }else if(mode==="smile"){
       paint("smile");confetti(t,"hearts");if(t>1850)return;
@@ -216,7 +214,7 @@ function createFace(canvas, portrait, cue, reduce) {
   }
   function set(next){
     clearTimeout(blinkId);clearTimeout(blinkEnd);cancelAnimationFrame(frame);clear();
-    mode=next;start=performance.now();burst=false;
+    mode=next;start=performance.now();
     if(mode==="idle")scheduleBlink(true);
     else frame=requestAnimationFrame(animate);
   }
