@@ -237,7 +237,7 @@
   },{passive:false});
   window.addEventListener("hashchange",()=>{gift=decode(location.hash);editor.close();reset()});
   const mood=()=>$('#editor [name="mood"]:checked').value;
-  const copy=$("#copy"),share=$("#share"),preview=$("#preview");
+  const copy=$("#copy"),share=$("#share");
   const complete=$("#complete"),back=$("#back");
   let labelTimer,sendURL="";
   const ink=Ink.editor($("#pad"),refresh);
@@ -247,7 +247,7 @@
   function refresh(){
     const bug=mood()==="bug";
     $("#pad").hidden=bug;$(".bugmsg").hidden=!bug;$(".pens").hidden=bug;
-    complete.disabled=preview.disabled=!bug&&!ink.hasInk();
+    complete.disabled=!bug&&!ink.hasInk();
     status("");
   }
   function view(url=""){
@@ -256,8 +256,8 @@
     clearTimeout(labelTimer);$("#copy span").textContent="링크 복사";
     link.hidden=true;link.value="";
     editor.classList.toggle("sending",sending);
-    $("#editorTitle").textContent=sending?"링크 보내기":"쪽지쓰기";
-    preview.hidden=$("#compose").hidden=sending;
+    $("#editorTitle").textContent=sending?"친구한테 보내기":"쪽지쓰기";
+    $("#compose").hidden=sending;
     back.hidden=$("#send").hidden=!sending;
     refresh();
     $("#finished").hidden=!sending||mood()==="bug";
@@ -314,10 +314,6 @@
       if(url!==sendURL||!editor.open||e.name==="AbortError")return;
       selectURL();status("링크를 복사해 보내 주세요.");
     }
-  };
-  preview.onclick=()=>{
-    const url=giftURL();if(!url)return;
-    gift=decode(new URL(url).hash);editor.close();reset();
   };
   change("ready");refresh();
   // Start the single greeting once the illustration and type are on screen.

@@ -99,7 +99,8 @@ img,svg{display:block;pointer-events:none;-webkit-user-drag:none}
 #editor[open]{animation:up .25s ease-out}
 #editor::backdrop{background:#55394365;backdrop-filter:blur(5px)}
 .sheet{position:relative;container-type:inline-size;padding:calc(4.35 * var(--u));background:linear-gradient(#fff4f8,#fffdf9 30%,#fffaf8)}
-.topline{display:flex;align-items:center;justify-content:space-between;margin-bottom:4cqw}
+.topline{display:grid;grid-template-columns:11.2cqw 1fr 11.2cqw;align-items:center;margin-bottom:4cqw}
+#editorTitle{grid-column:2;text-align:center}
 .topline .btn{width:11.2cqw;height:11.2cqw;padding:0;font-size:4.9cqw;box-shadow:0 1px 7px #71345224;background:#fff9f8}
 h2{font-size:6.35cqw;margin:0;font-weight:400;letter-spacing:.045em}
 .letter{position:relative;aspect-ratio:16/9;background:linear-gradient(110deg,#fff9ed,#fffdf4 46%,#fffaee);border:1px solid #d6a2a6;border-radius:2cqw;box-shadow:0 2px 0 #dbbdba40,inset 0 0 20px #af74420b}
