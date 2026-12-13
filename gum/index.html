@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#9cdfff">
+  <meta name="referrer" content="no-referrer">
+  <title>슈퍼짱의 깜짝껌!</title>
+  <meta name="description" content="하나 먹을래? 슈퍼짱이 건넨 껌을 당기고, 껌종이에 나만의 쪽지를 숨겨 친구에게 보내 봐!">
+  <meta property="og:title" content="슈퍼짱의 깜짝껌!">
+  <meta property="og:description" content="하나 먹을래? 껌을 당겨 봐!">
+  <meta property="og:image" content="https://sn6irls.github.io/game/gum/assets/share.jpg">
+  <link rel="preload" href="assets/super.webp" as="image">
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <link rel="stylesheet" href="game.css">
+  <script src="face.js" defer></script>
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <symbol id="i-sound" viewBox="0 0 32 32">
+        <path d="M4 12H9L17 5V27L9 20H4Z" fill="#69d2ff"/>
+        <path d="M21 11q5 5 0 10M25 7q8 9 0 18" class="waves"/>
+        <path d="m22 12 7 8m0-8-7 8" class="muted"/>
+      </symbol>
+      <symbol id="i-write" viewBox="0 0 36 34">
+        <g transform="rotate(-11 16 18)"><rect x="2.5" y="8" width="27" height="21" rx="3" fill="#ffb6d8"/>
+          <path d="m3 10 13 10 13-10" fill="#fff"/><path d="m4 27 9-9m15 9-8-9"/>
+          <path d="M16 16c-5-5-10 2 0 7 10-5 5-12 0-7Z" fill="#ff478d" stroke-width="1.5"/></g>
+        <path d="m22 18 6-14q1-2 3-1l2 1q2 1 1 3l-7 14-6 4Z" fill="#ffda4a"/>
+        <path d="m27 7 6 3m-11 8 5 3"/>
+      </symbol>
+      <symbol id="i-hand" viewBox="0 0 48 48">
+        <path d="M4 25c0-3 3-5 6-5 0-4 4-6 7-5 1-5 6-5 9-2l8-8c5-5 11 1 7 5L29 23l5-1c6-1 7 6 2 8l-10 6c-7 4-11 2-15-2z" fill="white" stroke-width="3"/>
+        <path d="m10 20 5 5m2-10 5 5m4-7 2 2" stroke-width="2.5"/>
+        <path d="m4 31 12 12 6-6L10 25Z" fill="#ff78ac" stroke-width="3"/>
+      </symbol>
+      <symbol id="i-again" viewBox="0 0 32 32"><path d="M6 13a11 11 0 1 1 1 10M5 5v9h9" stroke-width="3.6"/></symbol>
+      <symbol id="i-close" viewBox="0 0 32 32"><path d="m9 9 14 14M9 23 23 9" stroke-width="3.4"/></symbol>
+      <symbol id="i-link" viewBox="0 0 32 32"><path d="M13 10l4-4a7 7 0 0 1 10 10l-4 4m-4 2-4 4A7 7 0 1 1 5 16l4-4m1 12 12-14" stroke-width="3"/></symbol>
+      <symbol id="i-share" viewBox="0 0 32 32"><path d="M6 15v12h20V15M16 20V4m-7 7 7-7 7 7" stroke-width="3"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 42 32"><path d="m6 5 11 11-11 11m17-22 11 11-11 11" stroke-width="7"/></symbol>
+    </defs>
+  </svg>
+  <main id="game" data-phase="ready" aria-label="슈퍼짱의 깜짝껌">
+    <div class="scene" aria-hidden="true"></div>
+    <div class="sun" aria-hidden="true"></div>
+    <div id="rig">
+      <div class="figure">
+        <div class="extend"></div>
+        <img id="chan" alt="하늘색 단발머리 슈퍼짱이 분홍색 깜짝껌을 내민다" src="assets/super.webp" draggable="false">
+        <canvas id="expression" width="1024" height="890" aria-hidden="true"></canvas>
+        <div id="pack" aria-hidden="true">
+          <img src="assets/pack.svg" alt="" class="print">
+          <div id="tab"><svg class="icon"><use href="#i-chevron"/></svg></div>
+          <span class="glint"></span>
+        </div>
+      </div>
+      <button id="pull" class="hit" aria-label="깜짝껌 당기기"></button>
+      <span class="fleck s1"></span><span class="fleck s2"></span><span class="fleck s3"></span>
+      <div id="hello" hidden>하나 먹을래?<span>♥</span></div>
+    </div>
+    <div class="bottom-tint"></div>
+    <header>
+      <h1><img src="assets/title.webp" alt="슈퍼짱의 깜짝껌!" draggable="false"></h1>
+      <div class="tools">
+        <button id="sound" class="btn round" aria-label="효과음" aria-pressed="true"><svg class="icon"><use href="#i-sound"/></svg></button>
+        <button id="write" class="btn"><svg class="icon"><use href="#i-write"/></svg>쪽지 쓰기</button>
+      </div>
+    </header>
+    <div id="prize" hidden>
+      <button id="wrapper" aria-label="껌종이 펼치기">
+        <span class="paper">
+          <span class="stripe left"></span><span class="stripe right"></span>
+          <span class="rule"></span><span class="foldlines"></span>
+          <span id="message" dir="auto"></span>
+          <span class="heart">♡</span>
+        </span>
+        <span class="flap top"></span><span class="flap bottom"></span>
+        <span class="cover"><span>★</span> SUPER GUM <span>★</span></span>
+      </button>
+    </div>
+    <div id="prank" hidden role="img" aria-label="깜짝! 장난감 벌레가 튀어나왔다!">
+      <div class="burst"></div><img src="assets/bug.svg" alt="">
+    </div>
+    <button class="hint" id="hint"><svg class="icon hand"><use href="#i-hand"/></svg><span id="hintText">껌을 <b>당겨 봐!</b></span><svg class="icon arrow"><use href="#i-chevron"/></svg></button>
+    <div id="againRow" hidden>
+      <button id="again" class="btn"><svg class="icon"><use href="#i-again"/></svg>다시 뽑기</button>
+      <button id="make" class="btn hot"><svg class="icon"><use href="#i-write"/></svg>나도 만들기</button>
+    </div>
+    <p class="sr" id="announcer" role="status" aria-live="polite"></p>
+  </main>
+  <dialog id="editor" aria-labelledby="editorTitle">
+    <div class="sheet">
+      <button class="btn round" id="close" aria-label="닫기"><svg class="icon"><use href="#i-close"/></svg></button>
+      <h2 id="editorTitle"><svg class="icon"><use href="#i-write"/></svg><span>쪽지 쓰기</span></h2>
+      <form id="compose">
+        <div class="letter">
+          <textarea rows="3" id="text" placeholder="친구에게 하고 싶은 말은?" aria-label="쪽지 내용" maxlength="60" dir="auto"></textarea>
+          <output id="count" for="text">0 / 60</output>
+          <div class="bugmsg" hidden><img src="assets/bug.svg" alt="">쪽지 대신 벌레가 튀어나와요!</div>
+        </div>
+        <fieldset>
+          <legend>어떤 표정을 지을까?</legend>
+          <div class="choices">
+            <label><input type="radio" name="mood" value="tease"><span><i></i>메롱</span></label>
+            <label><input type="radio" name="mood" value="shy" checked><span><i></i>부끄</span></label>
+            <label><input type="radio" name="mood" value="smile"><span><i></i>웃음</span></label>
+            <label><input type="radio" name="mood" value="bug"><span><img src="assets/bug.svg" alt="">벌레 보내기</span></label>
+          </div>
+        </fieldset>
+        <p id="desc"></p>
+        <button class="btn hot wide" id="create" type="submit"><svg class="icon"><use href="#i-link"/></svg>링크 만들기</button>
+      </form>
+      <div id="sharePane" hidden>
+        <div class="gift"><svg class="icon"><use href="#i-write"/></svg></div>
+        <p>친구가 껌을 당기면<br>네가 준비한 선물이 나와!</p>
+        <input type="text" readonly id="link" aria-label="친구에게 보낼 링크">
+        <div class="pair">
+          <button class="btn" id="copy"><svg class="icon"><use href="#i-link"/></svg>링크 복사</button>
+          <button class="btn hot" id="share"><svg class="icon"><use href="#i-share"/></svg>공유하기</button>
+        </div>
+        <p id="shareStatus" role="status"></p>
+        <div class="pair simple"><button id="edit">다시 쓰기</button><button id="preview">미리 보기</button></div>
+      </div>
+    </div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

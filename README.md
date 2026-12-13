@@ -1,6 +1,8 @@
 미니게임 모음
 
-NEW! 슈퍼짱의 컴퓨터 https://sn6irls.github.io/game/computer/
+NEW! 슈퍼짱의 깜짝껌! https://sn6irls.github.io/game/gum/
+
+슈퍼짱의 컴퓨터 https://sn6irls.github.io/game/computer/
 
 바탕화면 꾸미기 Desktop Games https://sn6irls.github.io/game/desktop/
 
