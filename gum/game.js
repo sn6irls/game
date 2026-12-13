@@ -17,9 +17,10 @@
     smile:"하트가 둥둥, 활짝 웃어 줄게!",bug:"벌레가 튀어나오면 자동으로 메롱!"
   };
   let bag=[],prior="",gift=null,previewGift=null,current,drag=null,phase="ready";
-  let soundOn=true,audio,noticeTimer,progress=0,waiting,raf;
+  let invited=true,soundOn=true,audio,noticeTimer,progress=0,waiting,raf;
   const clamp=n=>Math.max(0,Math.min(1,n));
-  const between=(n,a,b)=>clamp((n-a)/(b-a));
+  const drawPaper=makePaper(wrapper);
+  let grip=.5, lastRustle=0;
   function notify(s){
     const toast=$("#toast");toast.textContent=s;toast.hidden=false;
     clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>toast.hidden=true,2600);
@@ -107,13 +108,14 @@
   function change(next) {
     phase=next;game.dataset.phase=next;
     const ready=next==="ready",unfold=next==="unfold";
-    pull.disabled=!ready;pull.hidden=!ready;
+    pull.hidden=!ready;
     hint.hidden=!ready&&!unfold;again.hidden=next!=="done";
-    wrapper.disabled=!unfold;
-    $("#write").disabled=next==="taking"||next==="opening";
+    wrapper.tabIndex=unfold?0:-1;
+    wrapper.setAttribute("aria-disabled",!unfold);
+    $("#write").disabled=next==="taking";
     if(ready||unfold){
-      $("#hintText").innerHTML=ready?"껌을 <b>당겨 봐!</b>":"껌종이를 <b>펼쳐 봐!</b>";
-      $("#announcer").textContent=ready?"껌을 당겨 봐!":"껌종이를 아래로 펼쳐 봐!";
+      $("#hintText").innerHTML=ready?"껌을 잡고 <b>아래로 당겨 봐.</b>":"껌종이를 잡고 <b>아래로 펼쳐 봐.</b>";
+      $("#announcer").textContent=(ready?"껌을":"껌종이를")+" 잡고 아래로 끌어 봐. 키보드는 아래 방향키를 길게 눌러 줘.";
     }
   }
   function fit(){
@@ -128,17 +130,14 @@
   new ResizeObserver(fit).observe(game);
   document.fonts.ready.then(fit);
   function fold(k){
-    prize.style.setProperty("--edge",31*(1-Math.sin(k*Math.PI/2))+"%");
-    prize.style.setProperty("--fold",(90*(1-k))+"deg");
-    prize.style.setProperty("--face",1-between(k,.42,.9));
-    prize.style.setProperty("--open",between(k,.67,1));
+    wrapper.setAttribute("aria-valuenow",Math.round(k*100));
+    drawPaper(k,grip);
   }
+  function pullTravel(){return Math.min(game.clientWidth*.18,game.clientHeight*.097)}
   function stretch(k){
-    const tab=$("#tab");
-    tab.style.transition=k?"none":"";
-    tab.style.width=(14.4+k*12)+"%";
-    tab.style.backgroundColor=k?"#e7e6f1":"";
-    rig.style.transform="translate("+(-k*2.5)+"%,"+(-k*.55)+"%)";
+    pull.setAttribute("aria-valuenow",Math.round(k*100));
+    $("#tab").style.setProperty("--draw",k*pullTravel()+"px");
+    rig.style.transform="translateY("+(-k*.55)+"%)";
   }
   function tween(from,to,ms,fn,done){
     cancelAnimationFrame(raf);const start=performance.now();
@@ -164,67 +163,107 @@
     if(document.activeElement===document.body)$("#again").focus({preventScroll:true});
   }
   function take(){
-    change("taking");hello.hidden=true;current=draw();cue("pull");
-    tween(progress,1,130,stretch,()=>{
-      stretch(0);progress=0;
-      if(current.mood==="bug"){
-        $("#prank").hidden=false;react();
-      }else{
-        const content=document.createElement("span");
-        content.textContent=current.note;message.replaceChildren(content);
-        fold(0);prize.hidden=false;prize.classList.add("arrive");fit();
-        document.fonts.load("22px Gaegu",current.note).then(fit).catch(()=>{});
-        waiting=setTimeout(()=>{
-          prize.classList.remove("arrive");change("unfold");wrapper.focus({preventScroll:true});
-        },reduce?30:475);
-      }
-    });
+    invited=false;change("taking");hello.hidden=true;current=draw();cue("pull");
+    game.classList.add("extracted");stretch(0);progress=0;grip=.5;
+    if(current.mood==="bug"){
+      $("#prank").hidden=false;react();return;
+    }
+    const content=document.createElement("span");
+    content.textContent=current.note;message.replaceChildren(content);
+    prize.hidden=false;fold(0);prize.classList.add("arrive");fit();
+    document.fonts.load("22px Gaegu",current.note).then(fit).catch(()=>{});
+    waiting=setTimeout(()=>{
+      prize.classList.remove("arrive");change("unfold");wrapper.focus({preventScroll:true});
+    },reduce?30:475);
   }
   function openNote(){
-    change("opening");cue("wrap");
-    tween(progress,1,440,fold,()=>{progress=0;react()});
+    cue("wrap");react();
   }
-  function activate(){
-    if(phase==="ready")take();else if(phase==="unfold")openNote();
+  function release(){
+    if(!drag)return;
+    const el=drag.el,id=drag.id;
+    drag=null;game.classList.remove("dragging");
+    if(el.hasPointerCapture(id))el.releasePointerCapture(id);
   }
   function cancelDrag(){
     if(!drag)return;
-    drag=null;
-    if(phase==="ready")stretch(0);else fold(0);
-    progress=0;
+    release();
+    if(phase==="ready"){stretch(0);progress=0}
+    else if(phase==="unfold"&&progress===1)openNote();
   }
+  function controlEnabled(el){
+    return (el===pull&&phase==="ready")||(el===wrapper&&phase==="unfold");
+  }
+  window.addEventListener("keydown",()=>game.classList.add("keys"));
+  window.addEventListener("pointerdown",()=>game.classList.remove("keys"),true);
   function start(e){
-    if(!e.isPrimary||e.button!==0||drag||!["ready","unfold"].includes(phase))return;
-    e.preventDefault();unlock();hello.hidden=true;
-    drag={x:e.clientX,y:e.clientY,id:e.pointerId,moved:0};
-    e.currentTarget.setPointerCapture(e.pointerId);
+    if(!e.isPrimary||e.button!==0||drag||!controlEnabled(e.currentTarget))return;
+    e.preventDefault();unlock();cancelAnimationFrame(raf);
+    const el=e.currentTarget,rect=el.getBoundingClientRect();
+    const travel=el===pull?pullTravel():prize.clientHeight*.51;
+    drag={y:e.clientY,x:e.clientX,id:e.pointerId,el,travel,origin:progress,grip,
+      center:clamp((e.clientX-rect.left)/rect.width),moved:false};
+    el.setPointerCapture(e.pointerId);
+  }
+  function update(k){
+    const prev=progress;
+    progress=k>.984?1:clamp(k);
+    if(phase==="ready")stretch(progress);
+    else fold(progress);
+    if(phase==="unfold"&&Math.floor(prev*18)!==Math.floor(progress*18)){
+      const now=performance.now();
+      if(now-lastRustle>35){rustle(.055+Math.random()*.085,.18+Math.random()*.17,2100+Math.random()*3800);lastRustle=now}
+    }
   }
   function move(e){
     if(!drag||e.pointerId!==drag.id)return;
-    const dx=Math.abs(e.clientX-drag.x),dy=Math.abs(e.clientY-drag.y),w=game.clientWidth;
-    const first=phase==="ready",distance=first?Math.hypot(dx,dy*.75):Math.hypot(dy,dx*.73);
-    drag.moved=Math.max(drag.moved,distance);
-    progress=clamp(distance/(w*(first?.151:.245)));
-    if(first)stretch(progress);else fold(progress);
-    if(progress>=1){drag=null;activate()}
+    if(e.type==="pointermove"&&e.pointerType==="mouse"&&!(e.buttons&1)){cancelDrag();return}
+    const dy=e.clientY-drag.y,dx=e.clientX-drag.x;
+    if(!drag.moved){
+      if(Math.abs(dy)<5||Math.abs(dy)<Math.abs(dx)*.48||(!drag.origin&&dy<0))return;
+      drag.moved=true;invited=false;hello.hidden=true;game.classList.add("dragging");
+    }
+    if(phase==="unfold"){
+      const aim=clamp(drag.center+dx/prize.clientWidth*.52);
+      grip=drag.origin?drag.grip+(aim-drag.grip)*clamp(Math.abs(dy)/36):aim;
+    }
+    update(drag.origin+dy/drag.travel);
   }
   function end(e){
     if(!drag||e.pointerId!==drag.id)return;
     move(e);if(!drag)return;
-    const ok=drag.moved<7||progress>=(phase==="ready"?.38:.47);
-    if(ok){drag=null;activate()}else cancelDrag();
+    const moved=drag.moved;release();
+    if(!moved)return;
+    if(phase==="ready"){
+      if(progress>=.94)take();
+      else{tween(progress,0,175,stretch);progress=0}
+    }else if(phase==="unfold"){
+      if(progress===1)openNote();
+      else $("#hintText").innerHTML=progress?"다시 잡고 <b>끝까지 당겨 봐.</b>":"껌종이를 잡고 <b>아래로 펼쳐 봐.</b>";
+    }
   }
-  for(const control of [pull,wrapper,hint]){
+  function arrow(e){
+    if(!controlEnabled(e.currentTarget)||drag||!["ArrowDown","ArrowUp"].includes(e.key))return;
+    e.preventDefault();unlock();cancelAnimationFrame(raf);
+    const k=Math.round(progress*12)+(e.key==="ArrowDown"?1:-1);
+    update(k/12);
+    if(progress===1){
+      if(phase==="ready")take();else openNote();
+    }
+  }
+  for(const control of [pull,wrapper]){
     control.addEventListener("pointerdown",start);
     control.addEventListener("pointermove",move);
     control.addEventListener("pointerup",end);
     control.addEventListener("pointercancel",cancelDrag);
     control.addEventListener("lostpointercapture",cancelDrag);
-    control.addEventListener("click",e=>{if(!e.detail&&!drag){unlock();activate()}});
+    control.addEventListener("keydown",arrow);
+    control.addEventListener("contextmenu",e=>e.preventDefault());
   }
+  window.addEventListener("blur",cancelDrag);
   function reset(){
     cancelDrag();cancelAnimationFrame(raf);clearTimeout(waiting);
-    current=null;progress=0;stretch(0);face("idle");
+    invited=false;current=null;progress=0;grip=.5;game.classList.remove("extracted");stretch(0);face("idle");
     prize.hidden=true;prize.classList.remove("arrive");$("#prank").hidden=true;
     message.replaceChildren();change("ready");hello.hidden=true;
     if(!reduce)rig.animate([{translate:"0 2%"},{translate:"0 0"}],{duration:240,easing:"ease-out"});
@@ -254,7 +293,7 @@
     $("#share").hidden=typeof navigator.share!=="function";
   }
   function create(){
-    unlock();cue("tap");cancelDrag();hello.hidden=true;
+    invited=false;unlock();cue("tap");cancelDrag();hello.hidden=true;
     panel(false);editor.showModal();$("#close").focus({preventScroll:true});
   }
   $("#write").onclick=$("#make").onclick=create;
@@ -290,12 +329,17 @@
   };
   $("#edit").onclick=()=>panel(false);
   $("#preview").onclick=()=>{
-    gift=previewGift;editor.close();reset();notify("미리 보기 · 껌을 당겨 봐!");
+    gift=previewGift;editor.close();reset();notify("미리 보기 · 껌을 아래로 당겨 봐!");
   };
   change("ready");refresh();
+  // Start the single greeting once the illustration and type are on screen.
   function greet(){
-    if(phase!=="ready"||editor.open||drag)return;
-    hello.hidden=false;setTimeout(()=>hello.hidden=true,2660);
+    if(!invited||phase!=="ready"||editor.open||drag)return;
+    invited=false;hello.hidden=false;setTimeout(()=>hello.hidden=true,2960);
   }
-  if($("#chan").complete)greet();else $("#chan").addEventListener("load",greet,{once:true});
+  const readyArt=$("#chan").decode().catch(()=>{});
+  const readyType=document.fonts.load("23px Gaegu","하나 먹을래?").catch(()=>{});
+  Promise.all([readyArt,Promise.race([readyType,new Promise(resolve=>setTimeout(resolve,1100))])]).then(()=>{
+    requestAnimationFrame(()=>requestAnimationFrame(greet));
+  });
 })();
