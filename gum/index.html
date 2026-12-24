@@ -11,13 +11,15 @@
   <meta property="og:image" content="https://sn6irls.github.io/game/gum/assets/share.jpg?v=pencil">
   <link rel="preload" href="assets/super.webp?v=pencil" as="image">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg?v=pencil">
-  <link rel="stylesheet" href="game.css?v=friend">
+  <link rel="stylesheet" href="game.css?v=silver">
   <script src="face.js?v=pencil" defer></script>
-  <script src="paper.js?v=pencil" defer></script>
+  <script src="materials.js?v=silver" defer></script>
+  <script src="paper.js?v=silver" defer></script>
   <script src="ink.js?v=pencil" defer></script>
-  <script src="game.js?v=friend" defer></script>
+  <script src="game.js?v=silver" defer></script>
 </head>
 <body>
+  <img id="materials" src="assets/silver.webp" alt="" hidden>
   <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <defs>
       <symbol id="i-pencil" viewBox="0 0 32 32">
@@ -52,7 +54,7 @@
         <canvas id="expression" width="1024" height="890" aria-hidden="true"></canvas>
         <div id="pack" aria-hidden="true">
           <img src="assets/pack.svg?v=pencil" alt="" class="print">
-          <div id="tab"><svg class="icon"><use href="#i-chevron"/></svg></div>
+          <div id="tab"><canvas width="188" height="512"></canvas><svg class="icon"><use href="#i-chevron"/></svg></div>
           <span class="glint"></span>
         </div>
       </div>
@@ -64,14 +66,12 @@
     <div id="prize" hidden>
       <div id="wrapper" tabindex="0" role="slider" aria-label="아랫면 펼치기" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-orientation="vertical">
         <div class="paper">
-          <span class="stripe left"></span><span class="stripe right"></span>
-          <span class="rule"></span>
+          <canvas id="creases" width="960" height="564" aria-hidden="true"></canvas>
           <span id="message" dir="auto" aria-hidden="true"></span>
           <canvas id="drawing" width="1024" height="576" hidden></canvas>
-          <span class="heart">♡</span>
-          <canvas id="creases" width="960" height="560"></canvas>
         </div>
-        <canvas id="foil" width="960" height="560" aria-hidden="true"></canvas>
+        <canvas id="stick" width="800" height="154" aria-hidden="true"></canvas>
+        <canvas id="foil" width="960" height="564" aria-hidden="true"></canvas>
         <span class="lip"><svg class="icon"><use href="#i-chevron"/></svg></span>
       </div>
     </div>
@@ -92,6 +92,7 @@
         <button class="round btn" id="close" aria-label="닫기"><svg class="icon"><use href="#i-close"/></svg></button>
       </div>
       <div class="letter">
+        <canvas id="stationery" width="960" height="564" aria-hidden="true"></canvas>
         <canvas id="pad" width="1024" height="576" aria-label="손그림 쪽지"></canvas>
         <canvas id="finished" width="1024" height="576" role="img" aria-label="완성한 쪽지" hidden></canvas>
         <div class="bugmsg" hidden><img src="assets/bug.svg" alt="벌레 보내기"></div>

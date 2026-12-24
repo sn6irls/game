@@ -130,7 +130,10 @@
       stage="up";progress=0;grip=.5;fold(0);
       $("#announcer").textContent="윗면";
     }else{
-      stage="open";drawPaper(stage,1,grip);react();
+      stage="open";drawPaper(stage,1,grip);
+      change("unwrapped");
+      // The stick slips off as the paper opens. No third gesture is needed.
+      waiting=setTimeout(react,reduce?0:990);
     }
   }
   function release(){
