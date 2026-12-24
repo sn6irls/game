@@ -12,8 +12,8 @@ import {PRIZES,createPrizeLibrary} from './prize-library.js?v=large-ssr-thumb';
 import {createGameAudio} from './game-audio.js?v=coin-click';
 import {reactionFor,dialogueText} from './reward-reactions.js?v=exhausted-results';
 import {applyFaceFrame,FACE_IDS} from './face-atlas.js';
-import {captureGameFrame} from './capture-game.js?v=hand-counter';
-import {installDrawnUI,syncDrawnUI,fitSpeechText,BUBBLES} from './handdrawn-ui.js?v=centered-dialogue';
+import {captureGameFrame} from './capture-game.js?v=bubble-canvas';
+import {installDrawnUI,syncDrawnUI,fitSpeechText,BUBBLES} from './handdrawn-ui.js?v=bubble-canvas';
 import {floorFootprint} from './scene-colliders.js';
 import {createContactShadows} from './contact-shadows.js';
 import {installMachinePrice} from './machine-price.js';
@@ -471,7 +471,16 @@ $('#settings').onclick=()=>{
 $('#drawer').addEventListener('click',e=>{if(e.target===$('#drawer'))$('#drawer').close();});
 $('#save-photo').onclick=async()=>{
  if(photoBusy||state!=='won')return;photoBusy=true;
- try{renderer.render(scene,camera);const frame=await captureGameFrame(canvas,[$('#scene-vignette'),$('#speech'),$('.counter')]);const blob=await new Promise(resolve=>frame.toBlob(resolve,'image/png'));const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`super-gacha-${count}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);}finally{photoBusy=false;}
+ try{
+  const photoCount=count;
+  updateSpeech();
+  renderer.render(scene,camera);
+  const frame=await captureGameFrame(canvas,[$('#scene-vignette'),$('#speech'),$('.counter')]);
+  const blob=await new Promise(resolve=>frame.toBlob(resolve,'image/png'));
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=`super-gacha-${photoCount}.png`;a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+ }finally{photoBusy=false;}
 };
 const swap=$('#ssr-drawer'),input=$('#ssr-file');let importing=false;
 $('#ssr-settings').onclick=()=>{$('#ssr-notice').textContent='';swap.showModal();};
