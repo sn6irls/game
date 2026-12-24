@@ -11,15 +11,17 @@
   <meta property="og:image" content="https://sn6irls.github.io/game/gum/assets/share.jpg?v=pencil">
   <link rel="preload" href="assets/super.webp?v=pencil" as="image">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg?v=pencil">
-  <link rel="stylesheet" href="game.css?v=creased">
+  <link rel="stylesheet" href="game.css?v=flat">
   <script src="face.js?v=pencil" defer></script>
-  <script src="materials.js?v=creased" defer></script>
-  <script src="paper.js?v=creased" defer></script>
+  <script src="materials.js?v=flat" defer></script>
+  <script src="paper.js?v=flat" defer></script>
   <script src="ink.js?v=pencil" defer></script>
-  <script src="game.js?v=creased" defer></script>
+  <script src="game.js?v=flat" defer></script>
 </head>
 <body>
-  <img id="materials" src="assets/silver.webp?v=creased" alt="" hidden>
+  <img id="foilDown" src="assets/foil-down.png" alt="" hidden>
+  <img id="foilUp" src="assets/foil-up.png" alt="" hidden>
+  <img id="paperSheet" src="assets/paper.png" alt="" hidden>
   <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <defs>
       <symbol id="i-pencil" viewBox="0 0 32 32">
@@ -53,7 +55,7 @@
         <img id="chan" alt="슈퍼짱이 분홍색 깜짝껌의 위쪽을 집어 세로로 건넨다" src="assets/super.webp?v=pencil" draggable="false">
         <canvas id="expression" width="1024" height="890" aria-hidden="true"></canvas>
         <div id="pack" aria-hidden="true">
-          <img src="assets/pack.svg?v=creased" alt="" class="print">
+          <img src="assets/pack.svg?v=flat" alt="" class="print">
           <div id="tab"><canvas width="188" height="512"></canvas><svg class="icon"><use href="#i-chevron"/></svg></div>
           <span class="glint"></span>
         </div>

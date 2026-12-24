@@ -1,5 +1,5 @@
 "use strict";
-// The texture atlas has two 960 x 188 foil flaps and a 960 x 564 paper liner.
+// The two 960 x 188 foil flaps and the 960 x 564 paper are independently editable PNGs.
 // Only the changing bends and reflections need to be rendered on each drag.
 function gumSurfaces(root,W,H,onload){
   const B=H/3;
@@ -15,32 +15,38 @@ function gumSurfaces(root,W,H,onload){
   const outer=layer(),inner=layer();
   const paper=root.querySelector("#creases");
   const tab=document.querySelector("#tab canvas"),stationery=document.querySelector("#stationery");
-  const atlas=document.querySelector("#materials");
-  function surface(canvas,y,colors){
+  // Paint each placeholder immediately, then refresh only the layer that loaded.
+  function surface(id,canvas,colors,update){
+    const image=document.getElementById(id);
     const {width:w,height:h}=canvas,c=canvas.getContext("2d");
-    c.clearRect(0,0,w,h);
-    if(atlas.naturalWidth){
-      c.drawImage(atlas,0,y,w,h,0,0,w,h);
-    }else{
-      // Keep both gestures playable on slow connections.
-      c.fillStyle=ramp(c,0,0,w,h,colors.map((v,i)=>[i/(colors.length-1),v]));
-      c.fillRect(0,0,w,h);
+    function paint(){
+      c.clearRect(0,0,w,h);
+      if(image.naturalWidth){
+        c.drawImage(image,0,0,w,h);
+      }else{
+        c.fillStyle=ramp(c,0,0,w,h,colors.map((v,i)=>[i/(colors.length-1),v]));
+        c.fillRect(0,0,w,h);
+      }
+      if(update)update();
     }
+    if(!image.complete)image.addEventListener("load",()=>{paint();onload()},{once:true});
+    paint();
   }
-  function load(){
-    const silver=["#898d97","#fff","#aab0be","#edeef1","#fff","#8a8e95"];
-    surface(outer,0,silver);surface(inner,192,silver);
-    surface(paper,384,["#eeeff0","#fffefa","#edecef"]);
-    const pad=stationery.getContext("2d");
-    pad.clearRect(0,0,W,H);pad.drawImage(paper,0,0);
+  const silver=["#898d97","#fff","#aab0be","#edeef1","#fff","#8a8e95"];
+  surface("foilDown",outer,silver);
+  surface("foilUp",inner,silver,()=>{
     const t=tab.getContext("2d");
+    t.clearRect(0,0,tab.width,tab.height);
     t.save();t.translate(0,tab.height);t.rotate(-Math.PI/2);
     t.drawImage(inner,0,0,tab.height,tab.width);
     t.fillStyle=ramp(t,0,0,20,0,[[0,"#3e404c"],[.13,"#f5f5f9"],[.27,"#83848d"],[.6,"#ffffff94"],[1,"#ccccd000"]]);
     t.fillRect(0,0,20,tab.width);t.restore();
-  }
-  if(!atlas.complete)atlas.addEventListener('load',()=>{load();onload()},{once:true});
-  load();
+  });
+  surface("paperSheet",paper,["#eeeff0","#fffefa","#edecef"],()=>{
+    const pad=stationery.getContext("2d");
+    pad.clearRect(0,0,W,H);pad.drawImage(paper,0,0);
+  });
+
   // A small repeating tile gives the random handwritten lines a graphite grain.
   const grain=document.createElement("canvas");grain.width=grain.height=64;
   const c=grain.getContext("2d"),tile=c.createImageData(64,64);
