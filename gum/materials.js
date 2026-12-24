@@ -1,5 +1,5 @@
 "use strict";
-// The texture atlas has two 960 x 188 foil flaps, the full liner, and a gum stick.
+// The texture atlas has two 960 x 188 foil flaps and a 960 x 564 paper liner.
 // Only the changing bends and reflections need to be rendered on each drag.
 function gumSurfaces(root,W,H,onload){
   const B=H/3;
@@ -13,7 +13,7 @@ function gumSurfaces(root,W,H,onload){
     return gradient;
   }
   const outer=layer(),inner=layer();
-  const paper=root.querySelector("#creases"),stick=root.querySelector("#stick");
+  const paper=root.querySelector("#creases");
   const tab=document.querySelector("#tab canvas"),stationery=document.querySelector("#stationery");
   const atlas=document.querySelector("#materials");
   function surface(canvas,y,colors){
@@ -31,7 +31,6 @@ function gumSurfaces(root,W,H,onload){
     const silver=["#898d97","#fff","#aab0be","#edeef1","#fff","#8a8e95"];
     surface(outer,0,silver);surface(inner,192,silver);
     surface(paper,384,["#eeeff0","#fffefa","#edecef"]);
-    surface(stick,960,["#ffe1c8","#ffc7a9","#ebaf92"]);
     const pad=stationery.getContext("2d");
     pad.clearRect(0,0,W,H);pad.drawImage(paper,0,0);
     const t=tab.getContext("2d");

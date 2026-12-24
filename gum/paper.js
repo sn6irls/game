@@ -1,12 +1,15 @@
 "use strict";
 // A sheet in thirds. The short edge under the finger moves one panel height,
-// while the free cut edge travels twice that distance over the stationary gum.
+// while the free cut edge travels twice that distance over the note.
 function makePaper(root){
   const foil=root.querySelector("#foil"),c=foil.getContext("2d");
   const back=root.querySelector(".paper"),lip=root.querySelector(".lip");
   const W=foil.width,H=foil.height,B=H/3;
-  let latest;
-  const {outer,inner,ramp}=gumSurfaces(root,W,H,()=>{if(latest)render(...latest)});
+  let latest,closedInner;
+  const {outer,inner,ramp}=gumSurfaces(root,W,H,()=>{
+    closedInner=null;
+    if(latest)render(...latest);
+  });
   const clamp=x=>Math.max(0,Math.min(1,x));
   const sin=Math.sin,pi=Math.PI;
   function bend(p,x,grab,sign){
@@ -14,10 +17,11 @@ function makePaper(root){
     const lead=Math.exp(-dx*dx*13)-.46;
     const crease=sin(29*x+9*p)+.41*sin(68*x-6*p)+.27*sin(133*x+13*p);
     const u=clamp(p+tension*(.18*lead+.026*crease+.023*sin(5*pi*p+x*5)));
-    const edge=H/2+sign*B*(.5+u);
+    const tuck=(1-u)*(4+2.4*sin(13*x+sign)+1.6*sin(32*x-2*sign)+.55*sin(89*x));
+    const edge=H/2+sign*(B*(.5+u)-tuck);
     return {edge,fold:edge-sign*B*(1-u),crease};
   }
-  // Crop the foil at its rolling hinge. The print remains the same size as it moves.
+  // Crop the foil at its rolling hinge. The surface texture stays at its original scale.
   function flap(down,p,grab){
     const surface=down?outer:inner,sign=down?1:-1,wave=sin(p*pi);
     const count=320,step=W/count;
@@ -52,24 +56,37 @@ function makePaper(root){
     }
     return far;
   }
+  // Neither the grip nor the moving bottom flap changes the folded top edge.
+  const top=Array.from({length:65},(_,j)=>{
+    const {edge}=bend(0,j/64,.5,-1);
+    return (j*100/64)+"% "+(edge/H*100)+"%";
+  });
   function render(stage,p,grab){
     latest=[stage,p,grab];
     const down=stage==="down",sign=down?1:-1;
     root.dataset.fold=stage;
+    if(stage==="up")root.style.setProperty("--reveal",clamp(p*4.5));
     root.classList.toggle("reflecting",p===0&&stage!=="open");
     c.clearRect(0,0,W,H);
     if(stage==="open"||(!down&&p===1)){
       back.style.clipPath="none";lip.hidden=true;root.style.clipPath="none";
       return;
     }
-    if(down)c.drawImage(inner,0,B);
+    if(down){
+      if(!closedInner){
+        flap(false,0,.5);
+        closedInner=document.createElement("canvas");
+        closedInner.width=W;closedInner.height=H;
+        closedInner.getContext("2d").drawImage(foil,0,0);
+      }else c.drawImage(closedInner,0,0);
+    }
     const boundary=[];
     for(let j=0;j<=64;j++){
       const {edge}=bend(p,j/64,grab,sign);
       boundary.push((j*100/64)+"% "+(edge/H*100)+"%");
     }
     back.style.clipPath=down?
-      "polygon(0 33.333%,100% 33.333%,"+boundary.reverse().join(",")+")":
+      "polygon("+top.concat(boundary.reverse()).join(",")+")":
       "polygon("+boundary.join(",")+",100% 100%,0 100%)";
     const far=flap(down,p,grab);
     const crop=Math.max(0,50-100*far/H-18);

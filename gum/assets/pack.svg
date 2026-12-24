@@ -12,12 +12,14 @@
  </defs>
  <g clip-path="url(#edge)">
  <path d="M0 0H144V468H0Z" fill="url(#dots)"/>
- <path d="M8 79Q69 28 135 79L141 341Q71 403 3 341Z" fill="#fff6ec" stroke="white" stroke-width="4"/>
- <path d="M26 80Q68 47 117 80L124 337Q71 380 18 337Z" fill="none" stroke="#e4a2a0" stroke-width="2"/>
+ <path d="M2 182Q75 103 140 118L142 256Q66 273 1 348Z" fill="#fff9ef" opacity=".85"/>
+ <path d="M2 171Q68 96 140 108M2 358Q68 282 142 266" fill="none" stroke="#fffdf7" stroke-width="3"/>
+ <use href="#bloom" transform="translate(100 144) scale(.78) rotate(18)"/>
+ <use href="#berry" transform="translate(69 213) scale(1.46) rotate(-13)"/>
+ <use href="#bloom" transform="translate(33 289) scale(.68) rotate(8)"/>
  <use href="#bloom" transform="translate(35 54) scale(.65) rotate(12)"/>
  <use href="#bloom" transform="translate(106 415) scale(.83) rotate(-15)"/>
  <use href="#berry" transform="translate(71 379) scale(1.12) rotate(21)"/>
  <use href="#berry" transform="translate(38 408) scale(.78) rotate(-19)"/>
- <text transform="translate(51 203) rotate(90)" font-family="Georgia,serif" font-size="62" font-style="italic" font-weight="bold" text-anchor="middle" textLength="247" lengthAdjust="spacingAndGlyphs" fill="#c65c75">Super Gum</text>
  <path d="M47 433L72 446L97 433" fill="none" stroke="white" stroke-width="7" stroke-linecap="round"/>
  </g></svg>
