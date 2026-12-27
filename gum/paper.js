@@ -57,7 +57,7 @@ function makePaper(root){
     const down=stage==="down",sign=down?1:-1;
     root.dataset.fold=stage;
     if(stage==="up")root.style.setProperty("--reveal",clamp(p*4.5));
-    root.classList.toggle("reflecting",p===0&&stage!=="open");
+    if(p>0||!down)root.classList.remove("reflecting");
     c.clearRect(0,0,W,H);
     if(stage==="open"||(!down&&p===1)){
       back.style.clipPath="none";lip.hidden=true;root.style.clipPath="none";

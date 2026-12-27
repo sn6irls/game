@@ -12,7 +12,8 @@
     shy:["좋아해 ♡","내일도 같이 집에 갈래?","사실 너 기다렸어.","오늘은 네 옆에 앉아도 돼?","너만 보면 자꾸 웃음이 나."],
     smile:["오늘도 네 편이야!","같이 매점 갈래?","우리 평생 짝꿍 하자!","너한테만 하나 더 줄게!","네가 웃으면 나도 좋아!","오늘도 만나서 반가워 ♡"]
   };
-  let bag=[],prior="",gift=null,current,drag=null,phase="ready";
+  const testOrder=["tease","shy","smile"];
+  let drawIndex=0,gift=null,current,drag=null,phase="ready";
   let invited=true,stage="down",noticeTimer,progress=0,waiting,raf;
   const clamp=n=>Math.max(0,Math.min(1,n));
   const drawPaper=makePaper(wrapper);
@@ -21,7 +22,8 @@
     const toast=$("#toast");toast.textContent=s;toast.hidden=false;
     clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>toast.hidden=true,2600);
   }
-  const face=createFace($("#expression"),$("#chan"),reduce);
+  const face=createFace($("#chan"),$("#parts"),reduce);
+  function closeGreeting(){hello.hidden=true;face.speak(false)}
   // g1 text, g2 colored pen, g3 pencil. Only the URL fragment carries the note.
   function encode(bytes){
     return "#g3."+btoa(String.fromCharCode(...bytes)).replaceAll("+","-").replaceAll("/","_").replace(/=+$/,"");
@@ -47,12 +49,8 @@
   }
   gift=decode(location.hash);
   function draw(){
-    if(gift){const once=gift;gift=null;prior=once.mood;return once}
-    if(!bag.length)bag=["bug","bug","shy","shy","shy","smile","smile","smile","tease","tease"];
-    let choices=bag.filter(m=>m!==prior);
-    if(!choices.length)choices=bag;
-    const mood=choices[Math.floor(Math.random()*choices.length)];
-    bag.splice(bag.indexOf(mood),1);prior=mood;
+    if(gift){const once=gift;gift=null;return once}
+    const mood=testOrder[drawIndex++%testOrder.length];
     const list=messages[mood];
     return {mood,note:list?list[Math.floor(Math.random()*list.length)]:""};
   }
@@ -107,7 +105,7 @@
     });
   }
   function take(){
-    invited=false;change("taking");hello.hidden=true;current=draw();stage="down";
+    invited=false;change("taking");closeGreeting();current=draw();stage="down";
     game.classList.add("extracted");stretch(0);progress=0;grip=.5;
     if(current.mood==="bug"){
       $("#prank").hidden=false;react();return;
@@ -120,7 +118,7 @@
       content.textContent=current.note;message.replaceChildren(content);
       document.fonts.load("22px Gaegu",current.note).then(fit).catch(()=>{});
     }
-    prize.hidden=false;fold(0);prize.classList.add("arrive");fit();
+    prize.hidden=false;wrapper.classList.add("reflecting");fold(0);prize.classList.add("arrive");fit();
     waiting=setTimeout(()=>{
       prize.classList.remove("arrive");change("unfold");wrapper.focus({preventScroll:true});
     },reduce?30:475);
@@ -147,7 +145,7 @@
     else if(phase==="unfold"&&progress===1)finishFold();
   }
   function controlEnabled(el){
-    return (el===pull&&phase==="ready")||(el===wrapper&&phase==="unfold");
+    return (el===pull&&phase==="ready"&&game.classList.contains("loaded"))||(el===wrapper&&phase==="unfold");
   }
   window.addEventListener("keydown",()=>game.classList.add("keys"));
   window.addEventListener("pointerdown",()=>game.classList.remove("keys"),true);
@@ -172,7 +170,7 @@
     const dy=(e.clientY-drag.y)*(phase==="unfold"&&stage==="up"?-1:1),dx=e.clientX-drag.x;
     if(!drag.moved){
       if(Math.abs(dy)<5||Math.abs(dy)<Math.abs(dx)*.48||(!drag.origin&&dy<0))return;
-      drag.moved=true;invited=false;hello.hidden=true;game.classList.add("dragging");
+      drag.moved=true;invited=false;closeGreeting();game.classList.add("dragging");
     }
     if(phase==="unfold"){
       const aim=clamp(drag.center+dx/prize.clientWidth*.52);
@@ -217,7 +215,7 @@
     invited=false;current=null;stage="down";progress=0;grip=.5;game.classList.remove("extracted");stretch(0);face("idle");
     prize.hidden=true;prize.classList.remove("arrive");$("#prank").hidden=true;
     prize.classList.remove("collect");$("#prank").classList.remove("collect");
-    drawing.hidden=true;message.replaceChildren();change("ready");hello.hidden=true;
+    drawing.hidden=true;message.replaceChildren();change("ready");closeGreeting();
   }
   $("#again").onclick=()=>{
     if(phase!=="done")return;
@@ -320,11 +318,11 @@
   // Start the single greeting once the illustration and type are on screen.
   function greet(){
     if(!invited||phase!=="ready"||editor.open||drag)return;
-    invited=false;hello.hidden=false;setTimeout(()=>hello.hidden=true,2960);
+    invited=false;face.speak(true);hello.hidden=false;setTimeout(closeGreeting,2960);
   }
-  const readyArt=$("#chan").decode().catch(()=>{});
+  const readyArt=face.ready.then(()=>game.classList.add("loaded"));
   const readyType=document.fonts.load("23px Gaegu","하나 먹을래?").catch(()=>{});
   Promise.all([readyArt,Promise.race([readyType,new Promise(resolve=>setTimeout(resolve,1100))])]).then(()=>{
     requestAnimationFrame(()=>requestAnimationFrame(greet));
-  });
+  }).catch(()=>notify("그림을 불러오지 못했어요. 새로고침해 주세요."));
 })();

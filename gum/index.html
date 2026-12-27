@@ -8,17 +8,18 @@
   <title>하나 먹을래?</title>
   <meta name="description" content="슈퍼짱의 껌종이 쪽지">
   <meta property="og:title" content="하나 먹을래?">
-  <meta property="og:image" content="https://sn6irls.github.io/game/gum/assets/share.jpg?v=pencil">
-  <link rel="preload" href="assets/super.webp?v=pencil" as="image">
+  <link rel="preload" href="assets/super-parts.webp" as="image">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg?v=pencil">
-  <link rel="stylesheet" href="game.css?v=flat">
-  <script src="face.js?v=pencil" defer></script>
-  <script src="materials.js?v=flat" defer></script>
-  <script src="paper.js?v=flat" defer></script>
+  <link rel="stylesheet" href="game.css?v=super">
+  <script src="super-parts.js?v=super" defer></script>
+  <script src="face.js?v=super" defer></script>
+  <script src="materials.js?v=super" defer></script>
+  <script src="paper.js?v=super" defer></script>
   <script src="ink.js?v=pencil" defer></script>
-  <script src="game.js?v=flat" defer></script>
+  <script src="game.js?v=super" defer></script>
 </head>
 <body>
+  <img id="parts" src="assets/super-parts.webp" alt="" hidden>
   <img id="foilDown" src="assets/foil-down.png" alt="" hidden>
   <img id="foilUp" src="assets/foil-up.png" alt="" hidden>
   <img id="paperSheet" src="assets/paper.png" alt="" hidden>
@@ -51,17 +52,12 @@
     <div class="sun" aria-hidden="true"></div>
     <div id="rig">
       <div class="figure">
-        <div class="extend"></div>
-        <img id="chan" alt="슈퍼짱이 분홍색 깜짝껌의 위쪽을 집어 세로로 건넨다" src="assets/super.webp?v=pencil" draggable="false">
-        <canvas id="expression" width="1024" height="890" aria-hidden="true"></canvas>
+        <canvas id="chan" width="1152" height="2176" role="img" aria-label="파란 머리 슈퍼짱이 노란 후드티를 입고 깜짝껌을 내민다"></canvas>
         <div id="pack" aria-hidden="true">
-          <img src="assets/pack.svg?v=flat" alt="" class="print">
           <div id="tab"><canvas width="188" height="512"></canvas><svg class="icon"><use href="#i-chevron"/></svg></div>
-          <span class="glint"></span>
         </div>
       </div>
       <div id="pull" class="hit" tabindex="0" role="slider" aria-label="껌을 아래로 당기기" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
-      <span class="fleck s1"></span><span class="fleck s2"></span><span class="fleck s3"></span>
       <div id="hello" hidden>하나 먹을래?</div>
     </div>
     <div class="bottom-tint"></div>
