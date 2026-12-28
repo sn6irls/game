@@ -9,18 +9,19 @@
   <meta name="description" content="슈퍼짱의 껌종이 쪽지">
   <meta property="og:title" content="하나 먹을래?">
   <link rel="preload" href="assets/classroom.webp?v=photo" as="image">
+  <link rel="preload" href="assets/stick.webp" as="image">
   <link rel="preload" href="assets/buttons.webp" as="image">
   <link rel="preload" href="assets/super-parts.webp" as="image">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg?v=pencil">
-  <link rel="stylesheet" href="game.css?v=photo">
+  <link rel="stylesheet" href="game.css?v=fold">
   <script src="super-parts.js?v=guide" defer></script>
-  <script src="face.js?v=sky" defer></script>
-  <script src="materials.js?v=guide" defer></script>
-  <script src="paper.js?v=guide" defer></script>
+  <script src="face.js?v=fold" defer></script>
+  <script src="materials.js?v=fold" defer></script>
+  <script src="paper.js?v=fold" defer></script>
   <script src="ink.js?v=winter" defer></script>
   <script src="snow.js?v=photo" defer></script>
   <script src="letters.js?v=sky" defer></script>
-  <script src="game.js?v=sky" defer></script>
+  <script src="game.js?v=fold" defer></script>
 </head>
 <body>
   <img id="parts" src="assets/super-parts.webp" alt="" hidden>
@@ -50,7 +51,7 @@
       <div class="figure">
         <canvas id="chan" width="1400" height="2000" role="img" aria-label="파란 머리 슈퍼짱이 노란 후드티를 입고 깜짝껌을 내민다"></canvas>
         <div id="pack" aria-hidden="true">
-          <div id="tab"><canvas width="188" height="512"></canvas><svg class="icon"><use href="#i-chevron"/></svg></div>
+          <div id="tab"><span class="stick"><img id="stickArt" src="assets/stick.webp" alt="" draggable="false"></span><svg class="icon"><use href="#i-chevron"/></svg></div>
         </div>
       </div>
       <div id="pull" class="hit" tabindex="0" role="slider" aria-label="껌을 아래로 당기기" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>

@@ -21,25 +21,32 @@ img,svg{display:block;pointer-events:none;-webkit-user-drag:none}
 }
 @keyframes enterClass{from{transform:translateY(3.6%)}to{transform:translateY(0)}}
 .figure,#chan{position:absolute;inset:0;width:100%;height:100%}
-/* Green box opening on the original 2800 × 4000 guide. */
-#pack{position:absolute;left:calc(50% + var(--gum-x));top:71.8%;width:7.72%;height:7%;transform:translateX(-50%)}
+/* The stick is registered at (874+50,2609). Clip it at the box opening. */
+#pack{position:absolute;left:33%;top:71.15%;width:11.142857%;height:7.075%;transform-origin:43.27% 0;pointer-events:none}
 #game:not(.loaded) #pack{visibility:hidden}
-#tab{position:absolute;inset:0 0 auto;height:calc(100% + var(--draw,0px));transform-origin:top;filter:drop-shadow(.35cqw 1.3cqw .7cqw #722b4b44)}
-#tab canvas{min-height:100%;position:absolute;bottom:0;left:0;width:100%;height:auto;clip-path:polygon(0 0,100% 0,100% 100%,88% 99%,68% 100%,35% 99.6%,0 100%)}
-#tab{overflow:hidden}
-#tab:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(#46253691,transparent 2.3cqw),linear-gradient(113deg,#fff0 36%,#fff9 48%,#fff0 60%) 100% 0/260% 100%;}
-#game.loaded #tab:before{animation:tabShine 1.95s ease both}
-#tab .icon{z-index:2}
-@keyframes tabShine{0%,50%{background-position:0 0,100% 0}96%,100%{background-position:0 0,0 0}}
+#tab{position:absolute;inset:0 0 auto;height:calc(100% + var(--draw,0px));clip-path:inset(0 -55% -15% -55%)}
+#tab .stick{position:absolute;bottom:0;left:calc(-.22 * var(--draw,0px));width:100%;aspect-ratio:312/520;filter:drop-shadow(.2cqw .45cqw .35cqw #45232d42)}
+#stickArt{width:100%;height:100%}
+#game.loaded:not(.learned) .stick:after{content:"";position:absolute;inset:0;background:url(assets/stick.webp) center/contain no-repeat;filter:brightness(1.7);animation:tabShine 1.95s ease both}
+@keyframes tabShine{
+  0%,50%{opacity:0;clip-path:polygon(65% 25%,100% 26%,12% 28%,0 26%)}
+  63%,85%{opacity:.74}
+  96%,100%{opacity:0;clip-path:polygon(100% 91%,100% 101%,0 127%,0 117%)}
+}
+#game.learned :is(#tab,.lip) .icon{display:none}
 #game:not([data-phase=ready]):not([data-phase=taking]) #tab,#game.extracted #tab{visibility:hidden}
-#tab .icon,.lip .icon{position:absolute;bottom:1.4cqw;width:6.8cqw;height:6.8cqw;left:calc(50% - 3.4cqw);color:#2975b5;filter:drop-shadow(0 1px 1px white) drop-shadow(0 -1px 1px #fff);transform:rotate(90deg);animation:nudge 1.32s ease infinite}
+#tab .icon,.lip .icon{position:absolute;bottom:1.4cqw;width:6.8cqw;height:6.8cqw;left:calc(32% - 3.4cqw - .22 * var(--draw,0px));color:#ee6197;filter:drop-shadow(0 1px 1px white) drop-shadow(0 -1px 1px #fff);transform:rotate(90deg);animation:nudge 1.32s ease infinite}
 .hit{position:absolute;pointer-events:auto;left:calc(50% + var(--gum-x));top:57%;width:max(18%,80px);height:24%;transform:translateX(-50%);touch-action:none;cursor:grab}
 .hit:active,#wrapper:active,.dragging,.dragging *{cursor:grabbing!important}
 .hit:focus,#wrapper:focus{outline:none}
 .keys .hit:focus-visible,.keys #wrapper:focus-visible{outline:2px solid #bd6681;outline-offset:2px;border-radius:1cqw}
-#prize{position:absolute;left:5%;width:90%;height:min(51cqw,28cqh);top:53cqh;filter:drop-shadow(0 1.8cqw 1.8cqw #5a283d54)}
+#prize{position:absolute;left:5%;width:90%;aspect-ratio:960/564;top:53cqh;filter:drop-shadow(0 1.8cqw 1.8cqw #5a283d54)}
 #prize.arrive{animation:arrive .48s cubic-bezier(.15,.8,.25,1.08)}
 #wrapper{position:absolute;inset:0;touch-action:none;cursor:grab}
+#wrapper[data-fold=open]{transform:rotate(3.1deg) scale(.895)}
+@media (prefers-reduced-motion:no-preference){
+  #wrapper[data-fold=open]{transition:transform .34s cubic-bezier(.19,.69,.22,1)}
+}
 [data-phase=reacting] #wrapper,[data-phase=done] #wrapper,[data-phase=collect] #wrapper{cursor:default}
 #drawing{position:absolute;inset:7% 7.2%;width:85.6%;height:86%;object-fit:contain}
 #wrapper[data-fold="up"] .lip{transform:translate(-50%,-84%) rotate(180deg)}

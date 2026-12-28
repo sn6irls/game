@@ -14,7 +14,7 @@ function gumSurfaces(root,W,H,onload){
   }
   const outer=layer(),inner=layer();
   const paper=root.querySelector("#creases");
-  const tab=document.querySelector("#tab canvas"),stationery=document.querySelector("#stationery");
+  const stationery=document.querySelector("#stationery");
   // Paint each placeholder immediately, then refresh only the layer that loaded.
   function surface(id,canvas,colors,update){
     const image=document.getElementById(id);
@@ -33,15 +33,26 @@ function gumSurfaces(root,W,H,onload){
     paint();
   }
   const silver=["#898d97","#fff","#aab0be","#edeef1","#fff","#8a8e95"];
-  surface("foilDown",outer,silver);
-  surface("foilUp",inner,silver,()=>{
-    const t=tab.getContext("2d");
-    t.clearRect(0,0,tab.width,tab.height);
-    t.save();t.translate(0,tab.height);t.rotate(-Math.PI/2);
-    t.drawImage(inner,0,0,tab.height,tab.width);
-    t.fillStyle=ramp(t,0,0,20,0,[[0,"#3e404c"],[.13,"#f5f5f9"],[.27,"#83848d"],[.6,"#ffffff94"],[1,"#ccccd000"]]);
-    t.fillRect(0,0,20,tab.width);t.restore();
-  });
+  const stick=document.getElementById("stickArt");
+  // Reuse the front face of the photographed silver stick on both flaps.
+  // Unskew the long axis, preserving the seams and soft folds at either end.
+  function foilSurface(canvas,reverse){
+    if(!stick.naturalWidth)return;
+    const ctx=canvas.getContext("2d");
+    ctx.save();
+    if(reverse){ctx.translate(W,B);ctx.rotate(Math.PI)}
+    ctx.beginPath();ctx.rect(5,3,W-10,B-6);ctx.clip();
+    ctx.transform(0,B/142,W/410,.25*B/142,-24*W/410,-136*B/142);
+    ctx.globalAlpha=.45;
+    ctx.drawImage(stick,0,0);
+    ctx.restore();
+  }
+  function loadFoil(){
+    surface("foilDown",outer,silver,()=>foilSurface(outer,false));
+    surface("foilUp",inner,silver,()=>foilSurface(inner,true));
+  }
+  loadFoil();
+  if(!stick.complete)stick.addEventListener("load",()=>{loadFoil();onload()},{once:true});
   surface("paperSheet",paper,["#eeeff0","#fffefa","#edecef"],()=>{
     const pad=stationery.getContext("2d");
     pad.clearRect(0,0,W,H);pad.drawImage(paper,0,0);

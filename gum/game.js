@@ -94,6 +94,7 @@
   }
   function react(){
     const bug=current.mood==="bug";
+    game.classList.add("learned");
     change("reacting");
     $("#announcer").textContent=bug?"벌레":current.strokes?"손그림 쪽지":current.note;
     face(bug?"tease":current.mood,()=>{

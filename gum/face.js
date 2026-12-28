@@ -8,7 +8,7 @@ function createFace(canvas, parts, reduce) {
   const TAU=2*Math.PI;
   const length={tease:2190,shy:7160,smile:1420};
   const hairGain=.8,pack=document.querySelector("#pack");
-  const gripY=2872,shoulderY=1772,tabHeight=280;
+  const gripY=2846,shoulderY=1772,tabHeight=283;
   const pullReach=.03,pullDrop=8,releaseMs=430;
   let idleTime=0,idleGain=1,offerAt=0,held=false,tension=0;
   let previous=null;
@@ -44,7 +44,14 @@ function createFace(canvas, parts, reduce) {
       if(t<pop)p.bubble=1.78*inflate**1.28;
       else p.pop=(t-pop)/410;
       // One lean from the hips begins with the bubble. Keep the neck neutral.
-      p.turn=-.014*(step(90,1080)-step(pop,590));
+      // The pop drives one short recoil, not a wind-up before inflation.
+      const kick=step(pop,92)-step(pop+98,254);
+      const recover=step(pop+204,150)-step(pop+354,260);
+      const chin=step(pop+23,114)-step(pop+137,317);
+      p.turn=-.014*(step(90,1080)-step(pop,465))+.008*kick;
+      p.bob=-51*kick+10*recover;
+      p.dy=-9*chin+4*recover;
+      p.tilt=.012*chin;
     }else if(type==="shy"){
       // Startle before the eyes dart away. The glances themselves are still.
       const flinch=step(0,78)-step(92,195);
@@ -56,10 +63,10 @@ function createFace(canvas, parts, reduce) {
       p.eyes=t>=pop?"spiral":t>=4030?"shut":side?"side":"open";
       p.mouth=t>=pop?"shock":t>=3740?"tight":"shy";
       p.dx=10*pull+10*spring(pop,820);
-      p.dy=9*tuck+8*pull+18*squeeze-29*spring(pop,670);
-      p.tilt=-.012*tuck+.023*pull-.035*spring(pop,820);
+      p.dy=9*tuck+6*pull+12*squeeze-29*spring(pop,670);
+      p.tilt=-.012*tuck+.017*pull-.035*spring(pop,820);
       p.turn=.008*pull-.002*spring(pop,770);
-      p.bob=-46*flinch+8*pull+9*squeeze-17*spring(pop,700);
+      p.bob=-46*flinch+7*pull+7*squeeze-17*spring(pop,700);
       // All hair stays on the head pivot through the squeeze.
       if(t>=pop){
         p.wind=19*spring(pop+50,960);
@@ -267,6 +274,7 @@ function createFace(canvas, parts, reduce) {
        Object.keys(p).every(key=>p[key]===previous[key]))return;
     if(previous?.reach!==p.reach||previous?.bob!==p.bob){
       const offset=p.reach*(gripY-shoulderY)+p.bob;
+      pack.style.scale=p.reach?String(1+p.reach):"";
       pack.style.translate=offset?"0 "+(offset/tabHeight*100)+"%":"";
     }
     previous=p;
