@@ -83,7 +83,9 @@
   function pullTravel(){return Math.min(game.clientWidth*.18,game.clientHeight*.097)}
   function stretch(k){
     pull.setAttribute("aria-valuenow",Math.round(k*100));
-    $("#tab").style.setProperty("--draw",k*pullTravel()+"px");
+    const travel=k*pullTravel();
+    const follow=phase==="ready"?face.pull(k)*game.clientHeight:0;
+    $("#tab").style.setProperty("--draw",(travel-follow)+"px");
   }
   function tween(from,to,ms,fn,done){
     cancelAnimationFrame(raf);const start=performance.now();
@@ -141,7 +143,7 @@
   function cancelDrag(){
     if(!drag)return;
     release();
-    if(phase==="ready"){stretch(0);progress=0}
+    if(phase==="ready")tween(progress,0,185,update);
     else if(phase==="unfold"&&progress===1)finishFold();
   }
   function controlEnabled(el){
@@ -183,11 +185,10 @@
     if(!drag||e.pointerId!==drag.id)return;
     move(e);if(!drag)return;
     const moved=drag.moved;release();
-    if(!moved)return;
     if(phase==="ready"){
-      if(progress>=.94)take();
-      else{tween(progress,0,175,stretch);progress=0}
-    }else if(phase==="unfold"){
+      if(moved&&progress>=.94)take();
+      else if(progress)tween(progress,0,185,update);
+    }else if(moved&&phase==="unfold"){
       if(progress===1)finishFold();
     }
   }
@@ -322,7 +323,11 @@
     if(!invited||phase!=="ready"||editor.open||drag)return;
     invited=false;face.speak(true);hello.hidden=false;setTimeout(closeGreeting,2960);
   }
-  const readyArt=face.ready.then(()=>game.classList.add("loaded"));
+  const readyArt=face.ready.then(()=>{
+    game.classList.add("loaded");
+    // Arrive with a closed mouth. Only the first invitation starts this motion.
+    if(!reduce)return new Promise(resolve=>setTimeout(resolve,490));
+  });
   const readyType=document.fonts.load("23px Gaegu","하나 먹을래?").catch(()=>{});
   Promise.all([readyArt,Promise.race([readyType,new Promise(resolve=>setTimeout(resolve,1100))])]).then(()=>{
     requestAnimationFrame(()=>requestAnimationFrame(greet));

@@ -9,7 +9,8 @@ function createFace(canvas, parts, reduce) {
   const length={tease:2190,shy:7160,smile:1420};
   const hairGain=.8,pack=document.querySelector("#pack");
   const gripY=2872,shoulderY=1772,tabHeight=280;
-  let idleTime=0,idleGain=1,held=false;
+  const pullReach=.036,pullDrop=9;
+  let idleTime=0,idleGain=1,held=false,tension=0;
   let previous=null;
   let mode="idle",start=0,onEnd,frame,blinkTimer,lid="open",speaking=false,loaded=false;
   const rest=()=>({eyes:"open",mouth:"quiet",dx:0,dy:0,tilt:0,turn:0,reach:0,bob:0,wind:0,tail:0,blush:0});
@@ -23,7 +24,7 @@ function createFace(canvas, parts, reduce) {
     };
     if(type==="idle"){
       p.eyes=lid;
-      if(speaking&&lid!=="shut")p.mouth="talk";
+      if(speaking)p.mouth="talk";
       if(reduce||!idleGain)return p;
       // Leave breathing room between gestures. Start each round on the guide pose.
       const time=t%12600;
@@ -32,7 +33,7 @@ function createFace(canvas, parts, reduce) {
       const offer=hold(630,880,430,1210)+.65*hold(7200,1230,510,1450);
       const tilt=hold(1380,1100,560,1320)-.76*hold(6070,1510,820,1430);
       p.tilt=.024*tilt;p.dx=4*tilt;p.dy=3*tilt-3*offer;
-      p.reach=.018*offer;
+      p.reach=.024*offer;
       return p;
     }
     if(type==="tease"){
@@ -41,11 +42,13 @@ function createFace(canvas, parts, reduce) {
       p.mouth=t<pop?"blow":"tongue";
       if(t<pop)p.bubble=1.78*inflate**1.28;
       else p.pop=(t-pop)/410;
-      const push=step(80,1100)-step(pop,260);
-      p.dy=8*push-24*spring(pop,630);
-      p.dx=-10*push+18*spring(pop,740);
-      p.tilt=-.031*push+.035*spring(pop,710);
-      p.bob=6*push-11*spring(pop,680);
+      // A single small recoil, settling without another head bounce.
+      const push=step(80,1100)-step(pop,190);
+      const recoil=step(pop,170)-step(pop+170,340);
+      p.dy=8*push-8*recoil;
+      p.dx=-10*push+5*recoil;
+      p.tilt=-.031*push+.007*recoil;
+      p.bob=6*push-4*recoil;
       // Keep the fringe and ponytail attached to the same head rotation.
     }else if(type==="shy"){
       // The two eye drawings share the lash line. Keep the entire rig still
@@ -254,11 +257,18 @@ function createFace(canvas, parts, reduce) {
   function paint(t=idleTime){
     if(!loaded)return;
     const p=pose(mode,t);
+    // A prank goes straight into the bubble pose, so release the hand there too.
+    const force=mode==="idle"?tension:tension*(1-smooth(t/310));
+    if(force){
+      p.reach+=pullReach*force;
+      p.bob+=pullDrop*force;
+      p.dy+=6*force;p.dx-=4*force;p.tilt-=.009*force;
+    }
     // Hold a static glance without recompositing every sprite on every frame.
     if(previous&&Object.keys(p).length===Object.keys(previous).length&&
        Object.keys(p).every(key=>p[key]===previous[key]))return;
-    if(previous?.reach!==p.reach){
-      const offset=p.reach*(gripY-shoulderY);
+    if(previous?.reach!==p.reach||previous?.bob!==p.bob){
+      const offset=p.reach*(gripY-shoulderY)+p.bob;
       pack.style.translate=offset?"0 "+(offset/tabHeight*100)+"%":"";
     }
     previous=p;
@@ -311,22 +321,30 @@ function createFace(canvas, parts, reduce) {
     if(!loaded)return;
     start=performance.now();
     if(mode==="idle"){
-      held=false;idleGain=1;idleTime=0;paint();scheduleBlink(true);
+      held=false;tension=0;idleGain=1;idleTime=0;paint();scheduleBlink(true);
       if(!reduce)frame=requestAnimationFrame(idle);
     }else frame=requestAnimationFrame(animate);
   }
-  // Freeze the exact pose under the pointer, even if the player began
-  // pulling at the peak of the reach. Resume the same phase on cancellation.
+  // Pause the idle gesture underneath the drag, even mid-offer.
   set.hold=value=>{
     if(mode!=="idle"||reduce||held===value)return;
     held=value;cancelAnimationFrame(frame);
     if(!held){start=performance.now()-idleTime;frame=requestAnimationFrame(idle)}
   };
+  // Give the player part of the travel as hand motion. Return that distance
+  // as a fraction of stage height so the foil tip stays under the finger.
+  set.pull=value=>{
+    if(mode!=="idle"||reduce)return 0;
+    tension=value*(1.25-.25*value);
+    paint();
+    return tension*(pullDrop+pullReach*(gripY-shoulderY))/4000;
+  };
   set.settle=()=>{
     if(mode!=="idle"||reduce)return;
     cancelAnimationFrame(frame);
-    const released=performance.now();
+    const released=performance.now(),force=tension;
     function relax(now){
+      tension=force*(1-smooth((now-released)/310));
       idleGain=1-smooth((now-released)/400);paint();
       if(idleGain>0)frame=requestAnimationFrame(relax);
     }
