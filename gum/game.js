@@ -104,7 +104,7 @@
     });
   }
   function take(){
-    invited=false;change("taking");closeGreeting();current=draw();stage="down";
+    invited=false;change("taking");closeGreeting();face.settle();current=draw();stage="down";
     game.classList.add("extracted");stretch(0);progress=0;grip=.5;
     if(current.mood==="bug"){
       $("#prank").hidden=false;react();return;
@@ -134,6 +134,7 @@
   function release(){
     if(!drag)return;
     const el=drag.el,id=drag.id;
+    if(el===pull)face.hold(false);
     drag=null;game.classList.remove("dragging");
     if(el.hasPointerCapture(id))el.releasePointerCapture(id);
   }
@@ -155,6 +156,7 @@
     const travel=el===pull?pullTravel():prize.clientHeight/3;
     drag={y:e.clientY,x:e.clientX,id:e.pointerId,el,travel,origin:progress,grip,
       center:clamp((e.clientX-rect.left)/rect.width),moved:false};
+    if(el===pull)face.hold(true);
     el.setPointerCapture(e.pointerId);
   }
   function update(k){
@@ -195,6 +197,7 @@
     const forward=phase==="unfold"&&stage==="up"?"ArrowUp":"ArrowDown";
     const k=Math.round(progress*12)+(e.key===forward?1:-1);
     update(k/12);
+    if(phase==="ready")face.hold(progress>0);
     if(progress===1){
       if(phase==="ready")take();else finishFold();
     }
