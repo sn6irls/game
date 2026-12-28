@@ -1,6 +1,6 @@
 @font-face{font-family:Gaegu;src:url(assets/Gaegu.woff2) format("woff2");font-display:swap}
 
-:root{--ink:#244f79;--sky:#eaf3f4 url(assets/classroom-stars.svg) center / 244px 258px repeat;--w:min(100vw,67.5vh);--w:min(100vw,67.5dvh);--u:calc(var(--w)/100);--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px)}
+:root{--ink:#244f79;--sky:#eaf3f4 url(assets/classroom-stars.svg) center / 244px 258px repeat;--w:min(100vw,60vh);--w:min(100vw,60dvh);--u:calc(var(--w)/100);--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
@@ -10,10 +10,10 @@ button{border:none;cursor:pointer;background:none;touch-action:manipulation}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #2778b9}
 img,svg{display:block;pointer-events:none;-webkit-user-drag:none}
 .defs,.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#game{--gum-x:-8.53cqh;--bottom:max(calc(7.2 * var(--u)),calc(var(--bot) + 10px));position:relative;overflow:hidden;isolation:isolate;width:var(--w);height:calc(var(--w) * 40 / 27);background:#f3f6fb;box-shadow:0 0 0 1px #fff,0 8px 32px #48677a38;touch-action:none;container-type:size}
-/* The photograph, character and window mask share the 2700 x 4000 guide.
-   Keep both edges of the original in frame on tall phones. */
-.scene{position:absolute;inset:0;pointer-events:none;background:url(assets/classroom.webp?v=snowday) center/100% 100% no-repeat}
+#game{--gum-x:-8.53cqh;--bottom:max(calc(7.2 * var(--u)),calc(var(--bot) + 10px));position:relative;overflow:hidden;isolation:isolate;width:var(--w);height:calc(var(--w) * 5 / 3);background:#f3f6fb;box-shadow:0 0 0 1px #fff,0 8px 32px #48677a38;touch-action:none;container-type:size}
+/* Crop the sides of the photo and window mask together. Preserve their
+   original height and the character's 2800 x 4000 registration. */
+.scene{position:absolute;top:0;left:50%;transform:translateX(-50%);height:100%;aspect-ratio:27/40;pointer-events:none;background:url(assets/classroom.webp?v=snowday) center/100% 100% no-repeat}
 #snow{display:block;width:100%;height:auto}
 .icon{height:1.32em;width:1.32em;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none;flex-shrink:0}
 #rig{position:absolute;height:100%;aspect-ratio:7/10;left:calc(50% - 35cqh);top:0;pointer-events:none}
@@ -41,7 +41,7 @@ img,svg{display:block;pointer-events:none;-webkit-user-drag:none}
 .hit:active,#wrapper:active,.dragging,.dragging *{cursor:grabbing!important}
 .hit:focus,#wrapper:focus{outline:none}
 .keys .hit:focus-visible,.keys #wrapper:focus-visible{outline:2px solid #bd6681;outline-offset:2px;border-radius:1cqw}
-#prize{position:absolute;left:8.5%;width:83%;aspect-ratio:960/564;top:47.5cqh;filter:drop-shadow(0 1.8cqw 1.8cqw #5a283d54)}
+#prize{position:absolute;left:8.5%;width:83%;aspect-ratio:960/564;top:49.25cqh;filter:drop-shadow(0 1.8cqw 1.8cqw #5a283d54)}
 #prize.arrive{animation:arrive .48s cubic-bezier(.15,.8,.25,1.08)}
 #wrapper{position:absolute;inset:0;touch-action:none;cursor:grab}
 #wrapper[data-fold=open]{transform:rotate(3.1deg) scale(.9705)}
@@ -91,8 +91,8 @@ img,svg{display:block;pointer-events:none;-webkit-user-drag:none}
 .sticker .hand{width:100%}
 .sticker:active{transform:translateY(2px) scale(.94)}
 @media(hover:hover){.sticker:enabled:hover{filter:brightness(1.06) drop-shadow(0 3px 3px #173d6844)}}
-#againRow{position:absolute;bottom:2.8cqh;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:6cqw;animation:up .32s both}
-#againRow .sticker{width:39.5cqw}
+#againRow{position:absolute;bottom:3.6cqh;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:5cqw;animation:up .32s both}
+#againRow .sticker{width:37.5cqw}
 /* The writing and sending views share the star field outside the stage. */
 #editor{--u:min(1vw,4.8px,1.63dvh);width:calc(94 * var(--u));padding:0;max-width:none;max-height:94dvh;overflow:auto;overscroll-behavior:contain;border:3px solid #fffffa;border-radius:calc(7.5 * var(--u));color:#244f79;background:#eaf3f4;box-shadow:0 0 0 2px #68abd2,0 5px 0 1px #3683b3,0 16px 42px #18365255}
 #editor[open]{animation:up .24s ease-out}

@@ -47,17 +47,15 @@ const Letters=(()=>{
     ctx.drawImage(shadow,6,15);
     for(let i=12;i>0;i-=2)ctx.drawImage(depth,i*.45,i);
     ctx.drawImage(border,0,0);ctx.drawImage(rim,0,1);
-    let ink="#90deff";
-    if(key==="again"){
-      // Bake the gradient into the handwriting canvas before mobile scaling.
-      ink=ctx.createLinearGradient(0,27,0,h+17);
-      ink.addColorStop(0,"#fff9a6");
-      ink.addColorStop(.25,"#ffd62f");
-      ink.addColorStop(.45,"#ffef87");
-      ink.addColorStop(.58,"#bbf0ff");
-      ink.addColorStop(.77,"#58bfff");
-      ink.addColorStop(1,"#3681ed");
-    }
+    // All stickers share the same yellow-to-blue fill, sized to the
+    // handwritten glyphs before the final canvas is scaled for display.
+    const ink=ctx.createLinearGradient(0,27,0,h+17);
+    ink.addColorStop(0,"#fff9a6");
+    ink.addColorStop(.25,"#ffd62f");
+    ink.addColorStop(.45,"#ffef87");
+    ink.addColorStop(.58,"#bbf0ff");
+    ink.addColorStop(.77,"#58bfff");
+    ink.addColorStop(1,"#3681ed");
     ctx.drawImage(tint(mask,ink),0,0);
     cache.set(key,result);return result;
   }

@@ -43,14 +43,13 @@ function createFace(canvas, parts, reduce) {
       p.mouth=t<pop?"blow":"tongue";
       if(t<pop)p.bubble=1.78*inflate**1.28;
       else p.pop=(t-pop)/410;
-      // The torso holds its lean through the pop. The neck alone traces
-      // a small arc from low on one side to an upward flick, then rests.
-      const dip=step(pop-430,430)-step(pop,126);
-      const flick=step(pop,126)-step(pop+126,342);
-      p.turn=-.014*(step(90,1080)-step(pop+128,450));
-      p.tilt=-.032*dip+.021*flick;
-      p.dx=-3*dip+5*flick;
-      p.dy=16*dip-20*flick;
+      // Keep the jaw on the neck pivot. The body holds still during the
+      // flick, then follows the head back to rest a little later.
+      const lean=step(140,1120)-step(pop+210,435);
+      const tilt=step(460,820)-step(pop,160);
+      const flick=step(pop,160)-step(pop+160,380);
+      p.turn=-.006*lean;
+      p.tilt=-.029*tilt+.023*flick;
     }else if(type==="shy"){
       // Startle before the eyes dart away. The glances themselves are still.
       const flinch=step(0,78)-step(92,195);
@@ -266,7 +265,7 @@ function createFace(canvas, parts, reduce) {
     if(force){
       p.reach+=pullReach*force;
       p.bob+=pullDrop*force;
-      p.dy+=6*force;p.dx-=4*force;p.tilt-=.009*force;
+      p.tilt-=.009*force;
     }
     // Hold a static glance without recompositing every sprite on every frame.
     if(previous&&Object.keys(p).length===Object.keys(previous).length&&
