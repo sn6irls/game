@@ -10,7 +10,7 @@ function createFace(canvas, parts, reduce) {
   const hairGain=.8,pack=document.querySelector("#pack");
   const gripY=2872,shoulderY=1772,tabHeight=280;
   const pullReach=.036,pullDrop=9;
-  let idleTime=0,idleGain=1,held=false,tension=0;
+  let idleTime=0,idleGain=1,offerAt=0,held=false,tension=0;
   let previous=null;
   let mode="idle",start=0,onEnd,frame,blinkTimer,lid="open",speaking=false,loaded=false;
   const rest=()=>({eyes:"open",mouth:"quiet",dx:0,dy:0,tilt:0,turn:0,reach:0,bob:0,wind:0,tail:0,blush:0});
@@ -26,33 +26,37 @@ function createFace(canvas, parts, reduce) {
       p.eyes=lid;
       if(speaking)p.mouth="talk";
       if(reduce||!idleGain)return p;
-      // Leave breathing room between gestures. Start each round on the guide pose.
-      const time=t%12600;
-      const hold=(at,rise,stay,fall)=>idleGain*(
-        smooth((time-at)/rise)-smooth((time-at-rise-stay)/fall));
-      const offer=hold(630,880,430,1210)+.65*hold(7200,1230,510,1450);
-      const tilt=hold(1380,1100,560,1320)-.76*hold(6070,1510,820,1430);
-      p.tilt=.024*tilt;p.dx=4*tilt;p.dy=3*tilt-3*offer;
-      p.reach=.024*offer;
+      // The arm starts on the end of the greeting. Pause both clocks while held.
+      const time=t%12600,armTime=Math.max(0,t-offerAt)%14800;
+      const hold=(clock,at,rise,stay,fall)=>idleGain*(
+        smooth((clock-at)/rise)-smooth((clock-at-rise-stay)/fall));
+      const offer=hold(armTime,0,340,620,740)
+        +.74*hold(armTime,5030,440,430,790)
+        +.88*hold(armTime,9340,350,560,830);
+      const tilt=hold(time,1380,1100,560,1320)-.76*hold(time,6070,1510,820,1430);
+      p.tilt=.024*tilt;p.dx=4*tilt;p.dy=3*tilt-5*offer;
+      p.reach=.074*offer;
       return p;
     }
     if(type==="tease"){
       const pop=1300,inflate=clamp((t-90)/1190);
-      p.eyes=t<pop?"half":lid;
+      p.eyes="half";
       p.mouth=t<pop?"blow":"tongue";
       if(t<pop)p.bubble=1.78*inflate**1.28;
       else p.pop=(t-pop)/410;
-      // A single small recoil, settling without another head bounce.
-      const push=step(80,1100)-step(pop,190);
-      const recoil=step(pop,170)-step(pop+170,340);
-      p.dy=8*push-8*recoil;
-      p.dx=-10*push+5*recoil;
-      p.tilt=-.031*push+.007*recoil;
-      p.bob=6*push-4*recoil;
-      // Keep the fringe and ponytail attached to the same head rotation.
+      // Breathe through the shoulders. The chin follows on the same axis,
+      // with just one small tilt after the bubble breaks.
+      const inhale=step(0,155)-step(165,360);
+      const breath=step(185,870)-step(pop,145);
+      const release=step(pop,135)-step(pop+135,290);
+      const chin=step(pop+30,145)-step(pop+175,345);
+      p.bob=-10*inhale+4*breath-4*release;
+      p.dy=4*inhale+6*breath-7*chin;
+      p.tilt=.005*chin;
     }else if(type==="shy"){
-      // The two eye drawings share the lash line. Keep the entire rig still
-      // during the glances, including the hair, then pull back on the squeeze.
+      // Startle before the eyes dart away. The glances themselves are still.
+      const flinch=step(0,78)-step(92,195);
+      const tuck=step(18,88)-step(106,184);
       const side=(t>=300&&t<2200)||(t>=2470&&t<3060)||(t>=3260&&t<3620);
       const pop=4560,pull=step(3710,570)-step(pop,280);
       const squeeze=step(3900,490)-step(pop,115);
@@ -60,26 +64,28 @@ function createFace(canvas, parts, reduce) {
       p.eyes=t>=pop?"spiral":t>=4030?"shut":side?"side":"open";
       p.mouth=t>=pop?"shock":t>=3740?"tight":"shy";
       p.dx=10*pull+10*spring(pop,820);
-      p.dy=8*pull+18*squeeze-29*spring(pop,670);
-      p.tilt=.023*pull-.035*spring(pop,820);
+      p.dy=9*tuck+8*pull+18*squeeze-29*spring(pop,670);
+      p.tilt=-.012*tuck+.023*pull-.035*spring(pop,820);
       p.turn=.008*pull-.002*spring(pop,770);
-      p.bob=8*pull+9*squeeze-17*spring(pop,700);
-      p.wind=-8*pull+19*spring(pop+50,960);
-      p.tail=t<pop ? -clamp((t-3710)/850) : clamp((t-pop)/1430);
+      p.bob=-46*flinch+8*pull+9*squeeze-17*spring(pop,700);
+      // All hair stays on the head pivot through the squeeze.
       if(t>=pop){
+        p.wind=19*spring(pop+50,960);
+        p.tail=clamp((t-pop)/1430);
         p.steam=(t-pop)/1110;
         p.spin=TAU*1.8*ease((t-pop)/2520);
       }
     }else{
-      // One shared lift. The chin follows the shoulders and settles last.
+      // One quick shoulder lift. The head catches up and nods on the way down.
       p.eyes="laugh";p.mouth=null;
-      const lift=step(0,280)-step(280,630);
-      const nod=step(190,325)-step(515,640);
-      p.bob=-16*lift;
-      p.dy=-8*lift+19*nod;p.dx=4*lift-8*nod;
-      p.tilt=-.043*(.32*lift+.68*nod);
-      p.wind=9*spring(140,940);
-      p.tail=clamp((t-55)/1300);
+      const lift=step(0,120)-step(155,345);
+      const nod=step(95,170)-step(265,360);
+      p.bob=-58*lift;
+      p.dy=10*lift+15*nod;p.dx=-5*nod;
+      p.turn=-.006*lift;
+      p.tilt=-.045*(.35*lift+.65*nod);
+      p.wind=10*spring(60,860);
+      p.tail=clamp((t-25)/1240);
     }
     if(reduce)Object.assign(p,{dx:0,dy:0,tilt:0,turn:0,reach:0,bob:0,wind:0,tail:0,spin:0});
     return p;
@@ -292,9 +298,9 @@ function createFace(canvas, parts, reduce) {
     const frames=[["half",39],["shut",69],["half",38]];
     if(twice)frames.push(["open",81],["half",35],["shut",62],["half",38]);
     function next(){
-      if(mode!=="idle"&&mode!=="tease")return;
+      if(mode!=="idle")return;
       const f=frames.shift();
-      lid=f?f[0]:"open";paint(length[mode]??idleTime);
+      lid=f?f[0]:"open";paint();
       if(f)blinkTimer=setTimeout(next,f[1]);else scheduleBlink();
     }
     blinkTimer=setTimeout(next,first?1410:1800+Math.random()*2540);
@@ -311,7 +317,6 @@ function createFace(canvas, parts, reduce) {
     paint(t);
     if(t<duration){frame=requestAnimationFrame(animate);return}
     const done=onEnd;onEnd=null;
-    if(mode==="tease")scheduleBlink(true);
     done?.();
   }
   function set(next,done=null){
@@ -321,9 +326,14 @@ function createFace(canvas, parts, reduce) {
     if(!loaded)return;
     start=performance.now();
     if(mode==="idle"){
-      held=false;tension=0;idleGain=1;idleTime=0;paint();scheduleBlink(true);
+      held=false;tension=0;idleGain=1;idleTime=0;
+      offerAt=1550;
+      paint();scheduleBlink(true);
       if(!reduce)frame=requestAnimationFrame(idle);
-    }else frame=requestAnimationFrame(animate);
+    }else{
+      paint(reduce?length[mode]:0);
+      frame=requestAnimationFrame(animate);
+    }
   }
   // Pause the idle gesture underneath the drag, even mid-offer.
   set.hold=value=>{
@@ -353,7 +363,10 @@ function createFace(canvas, parts, reduce) {
   set.speak=value=>{
     if(speaking===value)return;
     speaking=value;
-    if(mode==="idle")paint();
+    if(mode==="idle"){
+      offerAt=value?Infinity:idleTime+65;
+      paint();
+    }
   };
   set.ready=parts.decode().then(()=>{
     loaded=true;icons();set(mode,onEnd);
