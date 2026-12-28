@@ -1,76 +1,79 @@
 "use strict";
 (() => {
-  // Only the glass is outdoors. Follow the perspective of the new photo
-  // and cut around the fan, mullions, and two rails in front of the windows.
   const canvas=document.getElementById("snow");
   const ctx=canvas.getContext("2d");
   if(!ctx)return;
+  // The 2700 x 4000 photograph is displayed in 1080 x 1600 coordinates.
+  // Follow the glass, including the fan outline. Keep highlights and rails clear.
   const panes=new Path2D(`
-    M0 110 L100 99 L111 432 L0 438 Z
-    M182 92 L414 67 L419 416 L191 428 Z
-    M454 62 L669 39 C627 82 636 180 698 232 L704 401 L471 414 Z
-    M995 12 L1031 8 V387 L1000 388 Z
-    M0 505 L113 501 L125 837 L0 835 Z
-    M187 498 L353 492 L364 835 L197 834 Z
-    M385 490 L426 489 L436 838 L396 837 Z
-    M458 487 L648 478 L658 839 L467 838 Z
-    M682 476 L706 475 L718 842 L694 840 Z
-    M995 467 L1031 465 V844 L1005 843 Z`);
-  const rails=new Path2D(`
-    M0 0 H1031 V850 H0 Z
-    M0 633 L714 615 V634 L0 654 Z
-    M0 760 L720 747 V767 L0 780 Z
-    M990 611 H1031 V632 H990 Z
-    M990 749 H1031 V772 H990 Z`);
-  const spanX=canvas.width+64,spanY=canvas.height+32;
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-  const flakes = Array.from({length: 325}, () => {
-    const depth = Math.random() ** 2;
+    M0 116 L105 105 L117 454 L0 460 Z
+    M192 100 L432 72 L441 438 L201 447 Z
+    M482 67 L697 43 C659 88 679 184 731 240 L737 420 L488 433 Z
+    M1044 14 L1080 9 V406 L1051 408 Z
+    M0 531 L119 525 L132 876 L0 875 Z
+    M193 524 L372 515 L384 875 L207 874 Z
+    M408 515 L446 513 L456 876 L415 875 Z
+    M480 514 L678 504 L692 878 L491 876 Z
+    M714 501 L739 498 L753 881 L727 880 Z
+    M1046 490 L1080 488 V884 L1054 882 Z`);
+  const foreground=new Path2D(`
+    M0 0 H1080 V896 H0 Z
+    M0 662 L755 646 V664 L0 684 Z
+    M0 796 L758 782 V804 L0 818 Z
+    M1020 639 H1080 V660 H1020 Z
+    M1020 786 H1080 V806 H1020 Z
+    M455 167 L625 155 L625 164 L455 177 Z`);
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)");
+  const spanX=canvas.width+128,spanY=canvas.height+36;
+  const flakes=Array.from({length:445},()=>{
+    const depth=Math.pow(Math.random(),1.65);
     return {
-      x: Math.random() * spanX, y: Math.random() * spanY,
-      radius: 2.1 + depth * 4.9, speed: 24 + depth * 55 + Math.random() * 16,
-      phase: Math.random() * Math.PI * 2, alpha: .75 + Math.random() * .25
+      x:Math.random()*spanX,y:Math.random()*spanY,
+      radius:1.35+depth*5.3+depth*depth*1.8,speed:(28+depth*70)*(.83+Math.random()*.4),
+      phase:Math.random()*Math.PI*2,rate:.62+Math.random()*.88,
+      drift:2+Math.random()*7,alpha:.58+.32*depth+Math.random()*.1
     };
   });
-
-  // Use a soft rim so the closest flakes stay out of focus.
-  const dot = document.createElement("canvas");
-  dot.width = dot.height = 28;
-  const brush = dot.getContext("2d");
-  const light = brush.createRadialGradient(14,14,0,14,14,14);
-  light.addColorStop(0, "#fff");
-  light.addColorStop(.57, "#fffffffa");
-  light.addColorStop(1, "#ffffff00");
-  brush.fillStyle = light;
-  brush.fillRect(0,0,28,28);
-
-  let frame, last = -Infinity, time = 0;
-  function paint(now) {
-    if (!reduce.matches) frame = requestAnimationFrame(paint);
-    if (now - last < 32) return;
-    time += Math.min(now - last, 70) / 1000;
-    last = now;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  // Nearby flakes are larger and a little out of focus.
+  function sprite(soft){
+    const dot=document.createElement("canvas");
+    dot.width=dot.height=32;
+    const brush=dot.getContext("2d");
+    const light=brush.createRadialGradient(16,16,0,16,16,16);
+    light.addColorStop(0,"#fff");
+    light.addColorStop(soft ? .42 : .54,"#ffffffea");
+    light.addColorStop(1,"#ffffff00");
+    brush.fillStyle=light;
+    brush.fillRect(0,0,32,32);
+    return dot;
+  }
+  const snow=sprite(false),near=sprite(true);
+  let frame,previous=0,time=0;
+  function paint(now){
+    if(!reduce.matches)frame=requestAnimationFrame(paint);
+    if(previous&&now-previous<30)return;
+    if(previous)time+=Math.min(now-previous,90)/1000;
+    previous=now;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
     ctx.save();
     ctx.clip(panes);
-    ctx.clip(rails, "evenodd");
-    // Slightly cool the daylight so white flakes read against snowy branches.
-    ctx.fillStyle="rgba(75, 111, 162, .115)";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    const wind = 10 * Math.sin(time * .72);
-    for (const f of flakes) {
-      const x = -32 + (f.x + time * f.speed * .18) % spanX
-        + wind + 9 * Math.sin(time * .95 + f.phase);
-      const y = -16 + (f.y + time * f.speed) % spanY;
-      const r = f.radius;
-      ctx.globalAlpha = f.alpha;
-      ctx.drawImage(dot, x-r, y-r, r*2, r*2);
+    ctx.clip(foreground,"evenodd");
+    const wind=12*Math.sin(time*.46)+4*Math.sin(time*.87);
+    for(const f of flakes){
+      const wave=time*f.rate+f.phase;
+      const x=-64+(f.x+time*f.speed*.12)%spanX+wind+f.drift*Math.sin(wave);
+      const y=-18+(f.y+time*f.speed)%spanY+2*Math.cos(wave*.66);
+      const r=f.radius;
+      ctx.globalAlpha=f.alpha*(.95+.05*Math.cos(wave));
+      ctx.drawImage(r>4.7?near:snow,x-r,y-r*1.07,r*2,r*2.14);
     }
     ctx.restore();
   }
-  reduce.addEventListener("change", () => {
+  function restart(){
     cancelAnimationFrame(frame);
+    previous=0;
     paint(performance.now());
-  });
-  paint(performance.now());
+  }
+  reduce.addEventListener("change",restart);
+  restart();
 })();
