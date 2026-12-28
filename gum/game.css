@@ -11,8 +11,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 img,svg{display:block;pointer-events:none;-webkit-user-drag:none}
 .defs,.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #game{--gum-x:-8.53cqh;--bottom:max(calc(7.2 * var(--u)),calc(var(--bot) + 10px));position:relative;overflow:hidden;isolation:isolate;width:var(--w);height:100vh;height:100dvh;max-height:calc(241 * var(--u));background:#f3f6fb;box-shadow:0 0 0 1px #fff,0 8px 32px #48677a38;touch-action:none;container-type:size}
-/* Keep the glass and flakes on one plane. Crop around eye level. */
-.scene{position:absolute;left:50%;top:32%;transform:translate(-50%,-32%);width:max(100%,50cqh);aspect-ratio:1/2;pointer-events:none;background:url(assets/classroom.webp) center / 100% 100% no-repeat;opacity:.97}
+/* Center the original photo at full height. Snow uses the same pixel coordinates. */
+.scene{position:absolute;top:0;left:50%;transform:translateX(-50%);height:100%;aspect-ratio:1031/1526;pointer-events:none;background:url(assets/classroom.webp?v=winter) center / 100% 100% no-repeat;opacity:.95}
 #snow{display:block;width:100%;height:auto}
 .icon{height:1.32em;width:1.32em;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none;flex-shrink:0}
 #rig{position:absolute;height:100%;aspect-ratio:7/10;left:calc(50% - 35cqh);top:0;pointer-events:none}
@@ -100,7 +100,11 @@ img,svg{display:block;pointer-events:none;-webkit-user-drag:none}
 .letter{position:relative;aspect-ratio:16/9;filter:drop-shadow(0 .7cqw 1.1cqw #27476533)}
 #pad,#finished{display:block;position:absolute;inset:5.2% 6%;width:88%;height:89.6%;mix-blend-mode:multiply}
 #pad{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cg stroke='%2347374a' stroke-linejoin='round'%3E%3Cpath fill='%23ffc754' d='M2 26l2-8L20 2q1-1 2 0l4 4q1 1 0 2L10 24Z'/%3E%3Cpath fill='%23ff85ad' d='M17 5l3-3q1-1 2 0l4 4q1 1 0 2l-3 3Z'/%3E%3Cpath fill='%23fff4c9' d='M2 26l2-8 6 6Z'/%3E%3Cpath fill='%23302742' d='M2 26l1-3 2 2Z'/%3E%3C/g%3E%3C/svg%3E") 2 26,crosshair;touch-action:none;-webkit-touch-callout:none}
-#pad.erasing{cursor:cell}
+#pad.erasing{cursor:none}
+/* This cursor stays off both the drawing canvas and the shared note. */
+#eraserTip{pointer-events:none;position:absolute;z-index:2;transform:translate(-50%,-50%);border-radius:50%;border:1px solid #376592;box-shadow:0 0 0 1px #fffe;background:#fff5;color:#305478}
+#eraserTip .icon{position:absolute;left:43%;bottom:45%;width:158%;height:158%;min-width:24px;min-height:24px;filter:drop-shadow(0 1px 1px #24507847)}
+#pad[hidden]+#eraserTip,#pad:not(.erasing)+#eraserTip{display:none}
 .bugmsg{position:absolute;inset:0;display:grid;place-items:center;background:transparent}
 .bugmsg img{max-height:40cqw;transform:rotate(10deg)}
 .pens{display:flex;align-items:center;margin:2.7cqw 0 4cqw;gap:2.4cqw}
