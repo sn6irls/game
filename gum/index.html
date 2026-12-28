@@ -13,14 +13,14 @@
   <link rel="preload" href="assets/buttons.webp" as="image">
   <link rel="preload" href="assets/super-parts.webp" as="image">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg?v=pencil">
-  <link rel="stylesheet" href="game.css?v=restore">
+  <link rel="stylesheet" href="game.css?v=pebbles">
   <script src="super-parts.js?v=guide" defer></script>
-  <script src="face.js?v=notes" defer></script>
+  <script src="face.js?v=pebbles" defer></script>
   <script src="materials.js?v=fold" defer></script>
   <script src="paper.js?v=fold" defer></script>
   <script src="ink.js?v=winter" defer></script>
   <script src="snow.js?v=photo" defer></script>
-  <script src="letters.js?v=skyink" defer></script>
+  <script src="letters.js?v=pebbles" defer></script>
   <script src="game.js?v=prank" defer></script>
 </head>
 <body>
@@ -115,10 +115,58 @@
         <fieldset>
           <legend class="sr">표정</legend>
             <div class="choices">
-              <label><input type="radio" name="mood" value="tease"><span><i></i><b class="hand" data-choice="tease"><span>메롱 표정</span></b></span></label>
-              <label><input type="radio" name="mood" value="shy" checked><span><i></i><b class="hand" data-choice="shy"><span>부끄 표정</span></b></span></label>
-              <label><input type="radio" name="mood" value="smile"><span><i></i><b class="hand" data-choice="smile"><span>빵긋 표정</span></b></span></label>
-              <label><input type="radio" name="mood" value="bug"><span><img src="assets/bug.svg" alt=""><b class="hand" data-choice="bug"><span>벌레 보내기</span></b></span></label>
+              <label>
+                <input type="radio" name="mood" value="tease" checked>
+                <span>
+                  <svg class="pebble" viewBox="0 0 100 100" aria-hidden="true">
+                    <path class="shell" d="M51 7C72 7 92 27 92 54C93 81 76 93 50 92C25 92 7 78 7 52C7 27 25 7 51 7Z"/>
+                    <path fill="#fffefa" d="M48 21C66 19 79 33 79 54C80 70 70 79 51 79C35 79 21 68 21 52C21 36 32 23 48 21Z"/>
+                    <path d="M17 41Q20 25 36 17" fill="none" stroke="white" stroke-linecap="round" stroke-width="4.4"/>
+                    <circle cx="15.7" cy="49" r="2.9" fill="#fff"/>
+                    <g class="mark" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.4"><path d="m30 40 12 6-11 5m38-11-12 6 12 5M34 58q16 3 32 0M40 60q0 14 10 14t10-14m-10 2v5"/></g>
+                  </svg>
+                  <b class="hand" data-choice="tease"><span>메롱</span></b>
+                </span>
+              </label>
+              <label>
+                <input type="radio" name="mood" value="shy">
+                <span>
+                  <svg class="pebble" viewBox="0 0 100 100" aria-hidden="true">
+                    <path class="shell" d="M45 7C68 5 91 27 92 54C93 77 76 92 49 93C24 94 9 79 8 54C7 27 22 9 45 7Z"/>
+                    <path fill="#fffefa" d="M48 22C62 24 80 41 78 57C76 74 63 79 48 79C28 78 21 67 22 48C22 32 33 19 48 22Z"/>
+                    <path d="M17 41Q20 25 36 17" fill="none" stroke="white" stroke-linecap="round" stroke-width="4.4"/>
+                    <circle cx="15.7" cy="49" r="2.9" fill="#fff"/>
+                    <g class="mark" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.85"><path d="M39 47q-2-5-5-1c-3 5 6 8 9 3 5-9-10-16-14-6-3 7 4 13 11 12m21-9q-1-4-4-1c-4 4 4 8 8 4 6-8-8-17-14-8-4 7 1 14 9 14M44 71l1-9 10-1 1 10"/></g>
+                  </svg>
+                  <b class="hand" data-choice="shy"><span>부끄</span></b>
+                </span>
+              </label>
+              <label>
+                <input type="radio" name="mood" value="smile">
+                <span>
+                  <svg class="pebble" viewBox="0 0 100 100" aria-hidden="true">
+                    <path class="shell" d="M47 7C73 7 93 25 93 52C94 75 78 92 51 93C27 94 7 77 7 54C6 28 25 8 47 7Z"/>
+                    <path fill="#fffefa" d="M47 22C66 21 80 36 79 54C78 72 66 79 50 79C33 79 21 68 21 51C21 35 34 22 47 22Z"/>
+                    <path d="M17 41Q20 25 36 17" fill="none" stroke="white" stroke-linecap="round" stroke-width="4.4"/>
+                    <circle cx="15.7" cy="49" r="2.9" fill="#fff"/>
+                    <g class="mark" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.6"><path d="m29 52 7-10 7 9m14 0 7-9 7 10M39 60q5 10 11 1 7 9 12-1"/></g>
+                  </svg>
+                  <b class="hand" data-choice="smile"><span>방긋</span></b>
+                </span>
+              </label>
+              <label>
+                <input type="radio" name="mood" value="bug">
+                <span>
+                  <svg class="pebble" viewBox="0 0 100 100" aria-hidden="true">
+                    <path class="shell" d="M49 7C73 6 88 27 92 49C96 75 81 92 56 92C31 93 10 81 7 56C4 33 22 8 49 7Z"/>
+                    <path fill="#fffefa" d="M47 22C65 20 76 36 79 54C80 70 70 78 54 79C36 80 20 66 21 49C22 35 32 24 47 22Z"/>
+                    <path d="M17 41Q20 25 36 17" fill="none" stroke="white" stroke-linecap="round" stroke-width="4.4"/>
+                    <circle cx="15.7" cy="49" r="2.9" fill="#fff"/>
+                    <g class="mark" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.8"><g transform="rotate(-13 50 51)"><path d="M45 39q-1-8-7-9m17 9q1-8 7-9M37 49c1-17 25-17 26 0s-6 21-13 21-14-5-13-21ZM38 48l24 1M50 50v17M36 47l-6-3m5 11-6 1m9 5-6 5m31-19 7-3m-5 11 6 1m-9 5 6 5"/></g></g>
+                  </svg>
+                  <b class="hand" data-choice="bug"><span>벌레</span></b>
+                </span>
+              </label>
             </div>
         </fieldset>
         <button class="sticker" id="complete" disabled><span class="hand" data-sign="complete"><span>완성!</span></span></button>

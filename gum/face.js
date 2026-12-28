@@ -283,17 +283,6 @@ function createFace(canvas, parts, reduce) {
     if(p.pop>=0&&onPop){const speak=onPop;onPop=null;speak()}
     canvas.dataset.eyes=p.eyes;canvas.dataset.mouth=p.mouth||"laugh";
   }
-  function icons(){
-    document.querySelectorAll(".choices i").forEach((el,i)=>{
-      const tile=document.createElement("canvas");
-      tile.width=tile.height=160;
-      const c=tile.getContext("2d");
-      c.fillStyle="#fbe4de";c.fillRect(0,0,160,160);
-      c.scale(.15,.15);c.translate(-854,-581);
-      puppet(c,pose(["tease","shy","smile"][i],[length.tease,1700,length.smile][i]));
-      tile.style="width:100%;height:100%;border-radius:50%";el.replaceChildren(tile);
-    });
-  }
   function scheduleBlink(first=false){
     const twice=Math.random()<.33;
     const frames=[["half",39],["shut",69],["half",38]];
@@ -371,7 +360,7 @@ function createFace(canvas, parts, reduce) {
     }
   };
   set.ready=parts.decode().then(()=>{
-    loaded=true;icons();set(mode,onEnd,onPop);
+    loaded=true;set(mode,onEnd,onPop);
   });
   return set;
 }

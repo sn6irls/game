@@ -12,8 +12,8 @@ const Letters=(()=>{
     copy:[12,201,280,115], share:[326,201,280,105],
     complete:[642,202,190,106], again:[12,385,308,106]
   };
-  const faces={tease:[24,11,354,120],shy:[854,11,344,120],
-    smile:[435,11,352,120],bug:[1253,11,450,120]};
+  // The four short labels share the same baseline and lettering scale.
+  const faces={tease:[27,164],shy:[856,162],smile:[436,168],bug:[1256,186]};
   const board=(w,h)=>{
     const c=document.createElement("canvas");
     c.width=w;c.height=h;c.setAttribute("aria-hidden","true");
@@ -74,9 +74,9 @@ const Letters=(()=>{
     return tint(c,"#35a8df");
   }
   function choice(key){
-    const [x,y,w,h]=faces[key],c=board(w,h),g=c.getContext("2d");
-    g.drawImage(sheets[0],x,y,w,h,0,0,w,h);
-    return outline(c,1.7,"#244f79");
+    const [x,w]=faces[key],c=board(198,104),g=c.getContext("2d");
+    g.drawImage(sheets[0],x,24,w,104,(198-w)/2,0,w,104);
+    return outline(c,2.4,"#366797");
   }
   const ready=sheets[1].decode().then(()=>{
     mount(document.querySelector("#hello .hand"),greeting());
