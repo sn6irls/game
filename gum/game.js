@@ -276,7 +276,7 @@
   const mood=()=>$('#editor [name="mood"]:checked').value;
   const copy=$("#copy"),share=$("#share");
   const complete=$("#complete"),back=$("#back");
-  let labelTimer,sendURL="";
+  let sendURL="";
   const ink=Ink.editor($("#pad"),refresh);
   function status(s){
     const el=$("#shareStatus");el.textContent=s;el.hidden=!s;
@@ -290,7 +290,6 @@
   function view(url=""){
     sendURL=url;
     const sending=!!url;
-    clearTimeout(labelTimer);copy.classList.remove("success");
     link.hidden=true;link.value="";
     editor.classList.toggle("sending",sending);
     $("#compose").hidden=sending;
@@ -303,7 +302,8 @@
   function giftURL(){
     try{
       const base=location.protocol==="file:"?publicURL:location.origin+location.pathname;
-      return base+(randomPlay?"?mode=random":"")+encode(ink.bytes(moods.indexOf(mood())));
+      // The preview is public and cacheable. The drawing stays in the fragment.
+      return base+"?v=snowday"+(randomPlay?"&mode=random":"")+encode(ink.bytes(moods.indexOf(mood())));
     }catch(e){status(e.message);return ""}
   }
   $("#make").onclick=()=>{
@@ -338,8 +338,6 @@
     if(url!==sendURL||!editor.open)return;
     if(ok){
       link.hidden=true;copy.focus({preventScroll:true});
-      clearTimeout(labelTimer);copy.classList.add("success");
-      labelTimer=setTimeout(()=>copy.classList.remove("success"),1550);
     }else status("주소를 복사해 주세요.");
   };
   share.onclick=async()=>{

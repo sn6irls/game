@@ -47,7 +47,7 @@ const Ink = (()=>{
     grain=c.createPattern(tile,"repeat");
     return grain;
   }
-  function stroke(c,line){
+  function strokePath(line){
     const p=line.points,path=new Path2D();
     const [x,y]=p[0];
     path.moveTo(x,y);
@@ -57,6 +57,10 @@ const Ink = (()=>{
     }
     if(p.length===1)path.lineTo(x+.01,y);
     else path.lineTo(...p[p.length-1]);
+    return path;
+  }
+  function stroke(c,line){
+    const path=strokePath(line),[x,y]=line.points[0];
     c.save();
     c.lineJoin=c.lineCap="round";
     if(line.pen){
@@ -133,37 +137,16 @@ const Ink = (()=>{
     if(!lines.length)throw Error();
     return lines;
   }
-  // Split only the part under the rubber. Keep points in link coordinates,
-  // including cuts through a long straight line with no sample near the hit.
+  // Test the same rounded curves the pencil draws, in logical paper units.
+  // Finished strokes are immutable, so undo can reuse both the path and points.
   const radius=16;
-  function cut(line,center){
-    const pts=line.points,rr=radius*radius;
-    if(!pts.some((p,i)=>distance(center,pts[i-1]||p,p)<rr))return [line];
-    const parts=[];
-    let run=[];
-    function add(p){
-      const last=run[run.length-1];
-      if(!last||last[0]!==p[0]||last[1]!==p[1])run.push(p);
-    }
-    function flush(){
-      if(run.length)parts.push({points:run});
-      run=[];
-    }
-    for(let i=1;i<pts.length;i++){
-      const a=pts[i-1],b=pts[i];
-      if(distance(center,a,b)>=rr){add(a);add(b);continue}
-      const dx=b[0]-a[0],dy=b[1]-a[1],len2=dx*dx+dy*dy;
-      if(!len2)continue;
-      const x=center[0]-a[0],y=center[1]-a[1];
-      const mid=(x*dx+y*dy)/len2;
-      const half=Math.sqrt(Math.max(0,(rr-(x-mid*dx)**2-(y-mid*dy)**2)/len2));
-      const edge=t=>[Math.round(a[0]+dx*t),Math.round(a[1]+dy*t)];
-      if(mid>half){add(a);add(edge(mid-half))}
-      flush();
-      if(mid+half<1){add(edge(mid+half));add(b)}
-    }
-    flush();
-    return parts;
+  const probe=document.createElement("canvas").getContext("2d");
+  probe.lineCap=probe.lineJoin="round";
+  probe.lineWidth=radius*2+3.55;
+  const paths=new WeakMap();
+  function touches(line,x,y){
+    if(!paths.has(line))paths.set(line,strokePath(line));
+    return probe.isPointInStroke(paths.get(line),x,y);
   }
   function editor(canvas,changed){
     const pencil=document.querySelector("#pencil"),undo=document.querySelector("#undo"),erase=document.querySelector("#erase");
@@ -228,8 +211,8 @@ const Ink = (()=>{
         if(active.last&&!dx&&!dy)return;
         const steps=Math.max(1,Math.ceil(Math.hypot(dx,dy)/(radius*.5)));
         for(let i=1;i<=steps&&lines.length;i++){
-          const center=[from[0]+dx*i/steps,from[1]+dy*i/steps];
-          lines=lines.flatMap(line=>cut(line,center));
+          const x=from[0]+dx*i/steps,y=from[1]+dy*i/steps;
+          lines=lines.filter(line=>!touches(line,x,y));
         }
         active.last=xy;
       }
@@ -259,7 +242,7 @@ const Ink = (()=>{
       if(e.type==="pointerup")point(e);
       if(e.pointerType!=="mouse"||e.type!=="pointerup")hideTip();
       else moveTip(e);
-      if(active.line||active.before.length!==lines.length||active.before.some((line,i)=>line!==lines[i])){
+      if(active.before.length!==lines.length){
         history.push(active.before);
         if(history.length>100)history.shift();
       }

@@ -3,7 +3,7 @@
   const canvas=document.getElementById("snow");
   const ctx=canvas.getContext("2d");
   if(!ctx)return;
-  // The 2700 x 4000 photograph is displayed in 1080 x 1600 coordinates.
+  // The canvas begins at the top of the original photo inside the taller room.
   // Follow the glass, including the fan outline. Keep highlights and rails clear.
   const panes=new Path2D(`
     M0 116 L105 105 L117 454 L0 460 Z
@@ -29,7 +29,7 @@
     const depth=Math.pow(Math.random(),1.65);
     return {
       x:Math.random()*spanX,y:Math.random()*spanY,
-      radius:1.35+depth*5.3+depth*depth*1.8,speed:(28+depth*70)*(.83+Math.random()*.4),
+      radius:1.55+depth*6.2+depth*depth*2.3,speed:(35+depth*79)*(.83+Math.random()*.4),
       phase:Math.random()*Math.PI*2,rate:.62+Math.random()*.88,
       drift:2+Math.random()*7,alpha:.58+.32*depth+Math.random()*.1
     };

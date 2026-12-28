@@ -8,20 +8,32 @@
   <title>하나 먹을래?</title>
   <meta name="description" content="슈퍼짱의 껌종이 쪽지">
   <meta property="og:title" content="하나 먹을래?">
-  <link rel="preload" href="assets/classroom.webp?v=restore" as="image">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:description" content="슈퍼짱의 껌종이 쪽지">
+  <meta property="og:image" content="https://sn6irls.github.io/game/gum/assets/super-face.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:alt" content="교실에서 노란 후드티를 입고 웃는 슈퍼짱">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="하나 먹을래?">
+  <meta name="twitter:description" content="슈퍼짱의 껌종이 쪽지">
+  <meta name="twitter:image" content="https://sn6irls.github.io/game/gum/assets/super-face.jpg">
+  <link rel="preload" href="assets/classroom.webp?v=snowday" as="image">
   <link rel="preload" href="assets/stick.webp" as="image">
   <link rel="preload" href="assets/buttons.webp" as="image">
   <link rel="preload" href="assets/super-parts.webp" as="image">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg?v=pencil">
-  <link rel="stylesheet" href="game.css?v=popline">
+  <link rel="stylesheet" href="game.css?v=snowday">
   <script src="super-parts.js?v=guide" defer></script>
   <script src="face.js?v=popline" defer></script>
   <script src="materials.js?v=fold" defer></script>
   <script src="paper.js?v=fold" defer></script>
-  <script src="ink.js?v=winter" defer></script>
-  <script src="snow.js?v=photo" defer></script>
-  <script src="letters.js?v=popline" defer></script>
-  <script src="game.js?v=popline" defer></script>
+  <script src="ink.js?v=snowday" defer></script>
+  <script src="snow.js?v=snowday" defer></script>
+  <script src="letters.js?v=snowday" defer></script>
+  <script src="game.js?v=snowday" defer></script>
 </head>
 <body>
   <img id="parts" src="assets/super-parts.webp" alt="" hidden>
@@ -172,7 +184,7 @@
         <button class="sticker" id="complete" disabled><span class="hand" data-sign="complete"><span>완성!</span></span></button>
       </div>
       <div class="pair" id="send" hidden>
-        <button class="sticker" id="copy"><span class="hand" data-sign="copy"><span>링크 복사</span></span><span class="copied">복사 완료</span></button>
+        <button class="sticker" id="copy"><span class="hand" data-sign="copy"><span>링크 복사</span></span></button>
         <button class="sticker" id="share"><span class="hand" data-sign="share"><span>공유하기</span></span></button>
       </div>
       <input type="url" readonly id="link" aria-label="쪽지 링크" hidden>
