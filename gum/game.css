@@ -15,7 +15,7 @@ button{border:none;cursor:pointer;background:none;touch-action:manipulation}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #b96f8c}
 img,svg{display:block;pointer-events:none;-webkit-user-drag:none}
 .defs,.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#game{--bottom:max(calc(7.2 * var(--u)),calc(var(--bot) + 10px));position:relative;overflow:hidden;isolation:isolate;width:var(--w);height:100vh;height:100dvh;max-height:calc(241 * var(--u));background:#f9efe9;box-shadow:0 0 0 1px #fff,0 0 55px #9e7b7e6b;touch-action:none;container-type:size}
+#game{--gum-x:-8.53cqh;--bottom:max(calc(7.2 * var(--u)),calc(var(--bot) + 10px));position:relative;overflow:hidden;isolation:isolate;width:var(--w);height:100vh;height:100dvh;max-height:calc(241 * var(--u));background:#f9efe9;box-shadow:0 0 0 1px #fff,0 0 55px #9e7b7e6b;touch-action:none;container-type:size}
 .scene,.sun,.bottom-tint{position:absolute;inset:0;pointer-events:none}
 .scene{background:url(assets/summer.webp?v=pencil) center center / 100% 100%;filter:saturate(1.09);transform:scale(1.014)}
 .sun{background:linear-gradient(146deg,#fffdf080,transparent 37%),radial-gradient(ellipse at 100% 33%,#fff7eb77,transparent 60%)}
@@ -26,10 +26,10 @@ img,svg{display:block;pointer-events:none;-webkit-user-drag:none}
 .btn:hover{filter:brightness(1.04)}
 .btn:active{translate:0 2px}
 .btn.hot{color:#893853;background:linear-gradient(#fff2ee,#ffdee5 50%,#f6c3d3);text-shadow:0 1px white;box-shadow:0 0 0 1px #c06b831f,inset 0 0 0 1px #db90a5,0 3px 10px #b7678440}
-#rig{--size:min(106cqw,49.6cqh);position:absolute;left:calc(50% - var(--size) * .495);width:var(--size);aspect-ratio:2/3;top:calc(73cqh - var(--size) * 1.288);pointer-events:none}
-.figure{position:absolute;inset:0;animation:breathe 4.3s ease-in-out infinite;transform-origin:47% 89%}
-#chan{position:absolute;left:-6.25%;top:-6.25%;width:112.5%;height:141.66667%}
-#pack{position:absolute;left:49.414%;top:84.05%;width:10.3%;height:9.55%;transform:translateX(-50%)}
+#rig{position:absolute;height:100%;aspect-ratio:7/10;left:calc(50% - 35cqh);top:0;pointer-events:none}
+.figure,#chan{position:absolute;inset:0;width:100%;height:100%}
+/* Green box opening on the original 2800 × 4000 guide. */
+#pack{position:absolute;left:calc(50% + var(--gum-x));top:71.8%;width:7.72%;height:7%;transform:translateX(-50%)}
 #game:not(.loaded) #pack{visibility:hidden}
 #tab{position:absolute;inset:0 0 auto;height:calc(100% + var(--draw,0px));transform-origin:top;filter:drop-shadow(.35cqw 1.3cqw .7cqw #722b4b44)}
 #tab canvas{min-height:100%;position:absolute;bottom:0;left:0;width:100%;height:auto;clip-path:polygon(0 0,100% 0,100% 100%,88% 99%,68% 100%,35% 99.6%,0 100%)}
@@ -40,12 +40,11 @@ img,svg{display:block;pointer-events:none;-webkit-user-drag:none}
 @keyframes tabShine{0%,50%{background-position:0 0,100% 0}96%,100%{background-position:0 0,0 0}}
 #game:not([data-phase=ready]):not([data-phase=taking]) #tab,#game.extracted #tab{visibility:hidden}
 #tab .icon,.lip .icon{position:absolute;bottom:1.4cqw;width:6.8cqw;height:6.8cqw;left:calc(50% - 3.4cqw);color:#bf4e72;filter:drop-shadow(0 1px 1px white) drop-shadow(0 -1px 1px #fff);transform:rotate(90deg);animation:nudge 1.32s ease infinite}
-.hit{position:absolute;pointer-events:auto;inset:54% 34% 0 33%;touch-action:none;cursor:grab}
+.hit{position:absolute;pointer-events:auto;left:calc(50% + var(--gum-x));top:57%;width:max(18%,80px);height:24%;transform:translateX(-50%);touch-action:none;cursor:grab}
 .hit:active,#wrapper:active,.dragging,.dragging *{cursor:grabbing!important}
-.dragging .figure{animation-play-state:paused}
 .hit:focus,#wrapper:focus{outline:none}
 .keys .hit:focus-visible,.keys #wrapper:focus-visible{outline:2px solid #bd6681;outline-offset:2px;border-radius:1cqw}
-#hello{position:absolute;left:6%;top:43.4%;font:6.5cqw Gaegu,Gowun,sans-serif;letter-spacing:-.065em;padding:3cqw 4.6cqw 2.85cqw;border:1px solid #ca939c;border-radius:50%;background:#fffdf8;box-shadow:0 0 0 2px #fffc,0 3px 11px #98456045;transform:rotate(-8deg);animation:greet 2.95s both}
+#hello{position:absolute;left:calc(50% - 47cqw);top:40.5%;font:min(6.5cqw,3.1cqh) Gaegu,Gowun,sans-serif;letter-spacing:-.065em;padding:3cqw 4.6cqw 2.85cqw;border:1px solid #ca939c;border-radius:50%;background:#fffdf8;box-shadow:0 0 0 2px #fffc,0 3px 11px #98456045;transform:rotate(-8deg);animation:greet 2.95s both}
 #hello:after{content:"";position:absolute;right:4%;top:5%;width:4cqw;height:3.6cqw;background:#fffdf8;border-top:1px solid #ca939c;border-right:1px solid #ca939c;transform:skewX(-34deg) rotate(-8deg)}
 #againRow{position:absolute;bottom:max(5.6cqh,calc(var(--bot) + 1.7cqw));margin:auto;left:0;right:0}
 #againRow{gap:3cqw;animation:up .34s both}
@@ -123,10 +122,9 @@ fieldset{margin:0;padding:0;border:0;min-width:0}
 #toast{position:fixed;bottom:12%;left:50%;transform:translateX(-50%);background:var(--ink);color:white;padding:12px 22px;border-radius:24px;text-align:center;width:max-content;max-width:90%}
 
 @keyframes greet{0%,100%{scale:.3;opacity:0}10%{scale:1.08;opacity:1}16%,86%{scale:1;opacity:1}}
-@keyframes breathe{0%,100%{transform:translateY(.25%)}46%{transform:translateY(-.33%)}}
 @keyframes nudge{0%,100%{translate:0 -6%}45%{translate:0 11%}}
 @keyframes up{from{opacity:0;translate:0 20px}to{opacity:1;translate:0 0}}
-@keyframes arrive{from{transform:translateY(77%) rotate(-90deg) scale(.34);opacity:.5}65%{transform:translateY(-4%) rotate(4deg) scale(1.04)}to{transform:none}}
-@keyframes leap{0%{transform:translate(0,5%) rotate(46deg) scale(.08)}42%{transform:translate(-1%,-54%) rotate(-21deg) scale(1.6)}70%{transform:translateY(-50%) rotate(9deg) scale(.81)}100%{transform:translateY(-50%)}}
+@keyframes arrive{from{transform:translate(var(--gum-x),calc(22.3cqh + min(9cqw,4.85cqh) - 50%)) rotate(-90deg) scale(.36,.66);opacity:.5}65%{transform:translateY(-4%) rotate(4deg) scale(1.04)}to{transform:none}}
+@keyframes leap{0%{transform:translate(var(--gum-x),5%) rotate(46deg) scale(.08)}42%{transform:translate(-1%,-54%) rotate(-21deg) scale(1.6)}70%{transform:translateY(-50%) rotate(9deg) scale(.81)}100%{transform:translateY(-50%)}}
 @keyframes jitter{0%{transform:rotate(-6deg) translateY(-2%)}100%{transform:rotate(5deg) translateY(1%)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition:none!important}#hello{animation:none;opacity:1}}

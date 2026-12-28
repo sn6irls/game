@@ -1,7 +1,7 @@
 "use strict";
 (() => {
   const $=s=>document.querySelector(s);
-  const game=$("#game"),editor=$("#editor"),pull=$("#pull"),rig=$("#rig"),
+  const game=$("#game"),editor=$("#editor"),pull=$("#pull"),
     prize=$("#prize"),wrapper=$("#wrapper"),message=$("#message"),again=$("#againRow"),
     hello=$("#hello"),drawing=$("#drawing"),link=$("#link");
   const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -84,7 +84,6 @@
   function stretch(k){
     pull.setAttribute("aria-valuenow",Math.round(k*100));
     $("#tab").style.setProperty("--draw",k*pullTravel()+"px");
-    rig.style.transform="translateY("+(-k*.55)+"%)";
   }
   function tween(from,to,ms,fn,done){
     cancelAnimationFrame(raf);const start=performance.now();
