@@ -9,9 +9,10 @@
   const moods=["tease","shy","smile","bug"];
   const messages=Letters.messages;
   const randomPlay=(new URLSearchParams(location.search).get("mode")||game.dataset.play)==="random";
-  // Round 1 of each expression, then 2 and 3. The tenth pull tests the prank.
+  // After the first pull, cycle through each numbered set of notes.
   const order=messages.tease.flatMap((_,i)=>moods.slice(0,3).map(mood=>({mood,note:messages[mood][i]})));
-  order.push({mood:"bug",note:""});
+  const prank={mood:"bug",note:""};
+  const randomPool=[...order,prank];
   const quip=$("#quip");
   let lineTimer;
   let drawIndex=0,gift=null,current,drag=null,phase="ready";
@@ -48,11 +49,17 @@
       notify("잘못된 링크예요.");return null;
     }
   }
-  gift=decode(location.hash);
+  // A shared gift takes the place of the opening prank. Both are one-shot.
+  gift=decode(location.hash)||prank;
+  let lastWasBug=false;
   function draw(){
-    if(gift){const once=gift;gift=null;return once}
-    const index=randomPlay?Math.floor(Math.random()*order.length):drawIndex++%order.length;
-    return order[index];
+    const pool=lastWasBug?order:randomPool;
+    const result=gift||(randomPlay
+      ?pool[Math.floor(Math.random()*pool.length)]
+      :order[drawIndex++%order.length]);
+    gift=null;
+    lastWasBug=result.mood==="bug";
+    return result;
   }
   function change(next) {
     phase=next;game.dataset.phase=next;

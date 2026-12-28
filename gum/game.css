@@ -12,7 +12,7 @@ img,svg{display:block;pointer-events:none;-webkit-user-drag:none}
 .defs,.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #game{--gum-x:-8.53cqh;--bottom:max(calc(7.2 * var(--u)),calc(var(--bot) + 10px));position:relative;overflow:hidden;isolation:isolate;width:var(--w);height:100vh;height:100dvh;max-height:calc(241 * var(--u));background:#f3f6fb;box-shadow:0 0 0 1px #fff,0 8px 32px #48677a38;touch-action:none;container-type:size}
 /* Center the original photo at full height. Snow uses the same pixel coordinates. */
-.scene{position:absolute;top:0;left:50%;transform:translateX(-50%);height:100%;aspect-ratio:27/40;pointer-events:none;background:url(assets/classroom.webp?v=notes) center / 100% 100% no-repeat}
+.scene{position:absolute;top:0;left:50%;transform:translateX(-50%);height:100%;aspect-ratio:27/40;pointer-events:none;background:url(assets/classroom.webp?v=restore) center / 100% 100% no-repeat}
 #snow{display:block;width:100%;height:auto}
 .icon{height:1.32em;width:1.32em;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none;flex-shrink:0}
 #rig{position:absolute;height:100%;aspect-ratio:7/10;left:calc(50% - 35cqh);top:0;pointer-events:none}
