@@ -9,7 +9,7 @@ function createFace(canvas, parts, reduce) {
   const length={tease:2190,shy:7160,smile:1420};
   const hairGain=.8,pack=document.querySelector("#pack");
   const gripY=2872,shoulderY=1772,tabHeight=280;
-  const pullReach=.036,pullDrop=9;
+  const pullReach=.03,pullDrop=8,releaseMs=430;
   let idleTime=0,idleGain=1,offerAt=0,held=false,tension=0;
   let previous=null;
   let mode="idle",start=0,onEnd,frame,blinkTimer,lid="open",speaking=false,loaded=false;
@@ -30,12 +30,11 @@ function createFace(canvas, parts, reduce) {
       const time=t%12600,armTime=Math.max(0,t-offerAt)%14800;
       const hold=(clock,at,rise,stay,fall)=>idleGain*(
         smooth((clock-at)/rise)-smooth((clock-at-rise-stay)/fall));
-      const offer=hold(armTime,0,280,680,740)
-        +.74*hold(armTime,5030,440,430,790)
-        +.88*hold(armTime,9340,350,560,830);
+      const reach=(at,stay)=>hold(armTime,at,640,stay,640);
+      const offer=reach(0,570)+.74*reach(5030,430)+.88*reach(9340,510);
       const tilt=hold(time,1380,1100,560,1320)-.76*hold(time,6070,1510,820,1430);
-      p.tilt=.024*tilt;p.dx=4*tilt;p.dy=3*tilt-5*offer;
-      p.reach=.074*offer;
+      p.tilt=.024*tilt;p.dx=4*tilt;p.dy=3*tilt-4*offer;
+      p.reach=.058*offer;
       return p;
     }
     if(type==="tease"){
@@ -44,15 +43,8 @@ function createFace(canvas, parts, reduce) {
       p.mouth=t<pop?"blow":"tongue";
       if(t<pop)p.bubble=1.78*inflate**1.28;
       else p.pop=(t-pop)/410;
-      // Breathe through the shoulders. The chin follows on the same axis,
-      // with just one small tilt after the bubble breaks.
-      const inhale=step(0,155)-step(165,360);
-      const breath=step(185,870)-step(pop,145);
-      const release=step(pop,135)-step(pop+135,290);
-      const chin=step(pop+30,145)-step(pop+175,345);
-      p.bob=-10*inhale+4*breath-4*release;
-      p.dy=4*inhale+6*breath-7*chin;
-      p.tilt=.005*chin;
+      // One lean from the hips begins with the bubble. Keep the neck neutral.
+      p.turn=-.014*(step(90,1080)-step(pop,590));
     }else if(type==="shy"){
       // Startle before the eyes dart away. The glances themselves are still.
       const flinch=step(0,78)-step(92,195);
@@ -80,11 +72,11 @@ function createFace(canvas, parts, reduce) {
       p.eyes="laugh";p.mouth=null;
       const lift=step(0,120)-step(155,345);
       const nod=step(95,170)-step(265,360);
-      p.bob=-58*lift;
-      p.dy=10*lift+15*nod;p.dx=-5*nod;
-      p.turn=-.006*lift;
-      p.tilt=-.045*(.35*lift+.65*nod);
-      p.wind=10*spring(60,860);
+      p.bob=-47*lift;
+      p.dy=8*lift+12*nod;p.dx=-4*nod;
+      p.turn=-.005*lift;
+      p.tilt=-.037*(.35*lift+.65*nod);
+      p.wind=8*spring(60,860);
       p.tail=clamp((t-25)/1240);
     }
     if(reduce)Object.assign(p,{dx:0,dy:0,tilt:0,turn:0,reach:0,bob:0,wind:0,tail:0,spin:0});
@@ -264,7 +256,7 @@ function createFace(canvas, parts, reduce) {
     if(!loaded)return;
     const p=pose(mode,t);
     // A prank goes straight into the bubble pose, so release the hand there too.
-    const force=mode==="idle"?tension:tension*(1-smooth(t/310));
+    const force=mode==="idle"?tension:tension*(1-smooth(t/releaseMs));
     if(force){
       p.reach+=pullReach*force;
       p.bob+=pullDrop*force;
@@ -354,8 +346,8 @@ function createFace(canvas, parts, reduce) {
     cancelAnimationFrame(frame);
     const released=performance.now(),force=tension;
     function relax(now){
-      tension=force*(1-smooth((now-released)/310));
-      idleGain=1-smooth((now-released)/400);paint();
+      idleGain=1-smooth((now-released)/releaseMs);
+      tension=force*idleGain;paint();
       if(idleGain>0)frame=requestAnimationFrame(relax);
     }
     frame=requestAnimationFrame(relax);
@@ -365,7 +357,7 @@ function createFace(canvas, parts, reduce) {
     speaking=value;
     if(mode==="idle"){
       // Start the reach as the greeting fades, with no extra pause.
-      offerAt=value?idleTime+1160:Math.min(offerAt,idleTime);
+      offerAt=value?idleTime+1100:Math.min(offerAt,idleTime);
       paint();
     }
   };

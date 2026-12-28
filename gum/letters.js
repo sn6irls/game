@@ -24,7 +24,7 @@ const Letters=(()=>{
   function tint(mask,color){
     const c=board(mask.width,mask.height),g=c.getContext("2d");
     g.drawImage(mask,0,0);
-    g.globalCompositeOperation="source-in";g.fillStyle=color;g.fillRect(0,0,c.width,c.height);
+    g.save();g.globalCompositeOperation="source-in";g.fillStyle=color;g.fillRect(0,0,c.width,c.height);g.restore();
     return c;
   }
   // Build the sticker once. Round strokes follow the handwritten silhouette.
@@ -38,22 +38,26 @@ const Letters=(()=>{
     }
     return tint(c,color);
   }
+  function sunshine(ctx,top,bottom){
+    const ink=ctx.createLinearGradient(0,top,0,bottom);
+    for(const [stop,color] of [[0,"#fff9a6"],[.24,"#ffd62f"],[.44,"#ffef87"],
+      [.57,"#bbf0ff"],[.75,"#58bfff"],[1,"#3681ed"]])ink.addColorStop(stop,color);
+    return ink;
+  }
   const cache=new Map();
   function sign(key){
     if(cache.has(key))return cache.get(key);
     const [x,y,w,h]=labels[key],mask=board(w+64,h+74),g=mask.getContext("2d");
     g.drawImage(sheets[1],x,y,w,h,27,24,w,h);
     const result=board(mask.width,mask.height),ctx=result.getContext("2d");
-    const pink=outline(mask,7,"#d92968"),border=outline(pink,9,"#fff6ce");
-    const shadow=tint(border,"#c32765"),depth=tint(border,"#f25391");
-    ctx.drawImage(shadow,8,16);
-    for(let i=13;i>0;i-=2)ctx.drawImage(depth,i*.5,i);
-    ctx.drawImage(border,0,0);ctx.drawImage(pink,0,1);
-    const ink=ctx.createLinearGradient(0,25,0,h+20);
-    for(const [stop,col] of [[0,"#fffbc3"],[.22,"#ffe137"],[.47,"#fff48a"],[.7,"#ff9997"],[1,"#ff5a9d"]])ink.addColorStop(stop,col);
-    ctx.drawImage(tint(mask,"#a91851"),0,3);
-    ctx.drawImage(tint(mask,"#fffbd7"),0,-2);
-    ctx.drawImage(tint(mask,ink),0,0);
+    const rim=outline(mask,6.5,"#23599a"),border=outline(rim,9,"#fffde6");
+    const shadow=tint(border,"#3176ba"),depth=tint(border,"#69bde8");
+    ctx.drawImage(shadow,6,15);
+    for(let i=12;i>0;i-=2)ctx.drawImage(depth,i*.45,i);
+    ctx.drawImage(border,0,0);ctx.drawImage(rim,0,1);
+    ctx.drawImage(tint(mask,"#214881"),0,3);
+    ctx.drawImage(tint(mask,"#fffde0"),0,-2);
+    ctx.drawImage(tint(mask,sunshine(ctx,27,h+17)),0,0);
     cache.set(key,result);return result;
   }
   function mount(el,canvas){
@@ -69,14 +73,17 @@ const Letters=(()=>{
     const c=board(316,226),g=c.getContext("2d");
     g.drawImage(sheets[1],355,382,170,96,73,3,170,96);
     g.drawImage(sheets[1],554,381,294,125,11,99,294,125);
-    const ink=g.createLinearGradient(0,0,0,c.height);
-    ink.addColorStop(0,"#e7609e");ink.addColorStop(1,"#b83275");
-    return tint(c,ink);
+    const speech=outline(c,3.2,"#23599a"),ctx=speech.getContext("2d");
+    for(const [top,bottom] of [[0,99],[99,226]]){
+      const fill=tint(c,sunshine(ctx,top+7,bottom-10));
+      ctx.drawImage(fill,0,top,c.width,bottom-top,0,top,c.width,bottom-top);
+    }
+    return speech;
   }
   function choice(key){
     const [x,y,w,h]=faces[key],c=board(w,h),g=c.getContext("2d");
     g.drawImage(sheets[0],x,y,w,h,0,0,w,h);
-    return outline(c,1.7,"#84254d");
+    return outline(c,1.7,"#244f79");
   }
   const ready=sheets[1].decode().then(()=>{
     mount(document.querySelector("#hello .hand"),greeting());

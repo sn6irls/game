@@ -87,7 +87,7 @@
     cancelAnimationFrame(raf);const start=performance.now();
     function step(time){
       const p=reduce?1:clamp((time-start)/ms);
-      fn(from+(to-from)*(1-(1-p)**3));
+      fn(from+(to-from)*p*p*(3-2*p));
       if(p<1)raf=requestAnimationFrame(step);else done?.();
     }
     raf=requestAnimationFrame(step);
@@ -140,7 +140,7 @@
   function cancelDrag(){
     if(!drag)return;
     release();
-    if(phase==="ready")tween(progress,0,185,update);
+    if(phase==="ready")tween(progress,0,295,update);
     else if(phase==="unfold"&&progress===1)finishFold();
   }
   function controlEnabled(el){
@@ -184,7 +184,7 @@
     const moved=drag.moved;release();
     if(phase==="ready"){
       if(moved&&progress>=.94)take();
-      else if(progress)tween(progress,0,185,update);
+      else if(progress)tween(progress,0,295,update);
     }else if(moved&&phase==="unfold"){
       if(progress===1)finishFold();
     }
