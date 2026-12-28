@@ -3,19 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#f7e3df">
+  <meta name="theme-color" content="#eaf3f4">
   <meta name="referrer" content="no-referrer">
   <title>하나 먹을래?</title>
   <meta name="description" content="슈퍼짱의 껌종이 쪽지">
   <meta property="og:title" content="하나 먹을래?">
+  <link rel="preload" href="assets/classroom.webp" as="image">
   <link rel="preload" href="assets/super-parts.webp" as="image">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg?v=pencil">
-  <link rel="stylesheet" href="game.css?v=guide">
+  <link rel="stylesheet" href="game.css?v=classroom">
   <script src="super-parts.js?v=guide" defer></script>
   <script src="face.js?v=soft" defer></script>
   <script src="materials.js?v=guide" defer></script>
   <script src="paper.js?v=guide" defer></script>
   <script src="ink.js?v=pencil" defer></script>
+  <script src="snow.js?v=classroom" defer></script>
   <script src="game.js?v=soft" defer></script>
 </head>
 <body>
@@ -48,8 +50,9 @@
     </defs>
   </svg>
   <main id="game" data-phase="ready" aria-label="슈퍼짱의 껌종이 쪽지">
-    <div class="scene" aria-hidden="true"></div>
-    <div class="sun" aria-hidden="true"></div>
+    <div class="scene" aria-hidden="true">
+      <canvas id="snow" width="887" height="770"></canvas>
+    </div>
     <div id="rig">
       <div class="figure">
         <canvas id="chan" width="1400" height="2000" role="img" aria-label="파란 머리 슈퍼짱이 노란 후드티를 입고 깜짝껌을 내민다"></canvas>
@@ -60,7 +63,6 @@
       <div id="pull" class="hit" tabindex="0" role="slider" aria-label="껌을 아래로 당기기" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
       <div id="hello" hidden>하나 먹을래?</div>
     </div>
-    <div class="bottom-tint"></div>
     <div id="prize" hidden>
       <div id="wrapper" tabindex="0" role="slider" aria-label="아랫면 펼치기" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-orientation="vertical">
         <div class="paper">
