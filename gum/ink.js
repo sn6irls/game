@@ -39,9 +39,9 @@ const Ink = (()=>{
     for(let y=0;y<size;y++)for(let x=0;x<size;x++){
       const ix=(y*size+x)*4;
       const tooth=flecks[(y>>1)*(size/2)+(x>>1)];
-      const n=noise()*.68+tooth*.32;
-      image.data[ix]=46;image.data[ix+1]=43;image.data[ix+2]=49;
-      image.data[ix+3]=n<.22?12:Math.min(255,12+330*n);
+      const n=noise()*.58+tooth*.42;
+      image.data[ix]=17;image.data[ix+1]=20;image.data[ix+2]=27;
+      image.data[ix+3]=n<.115?48:Math.min(255,138+180*n);
     }
     ctx.putImageData(image,0,0);
     grain=c.createPattern(tile,"repeat");
@@ -65,12 +65,12 @@ const Ink = (()=>{
     }else{
       c.strokeStyle=graphite(c);
       // A broad, dry edge, a darker core, and fine broken tracks from the point.
-      c.lineWidth=5.35;c.globalAlpha=.28;c.stroke(path);
-      c.lineWidth=3.15+.26*Math.sin(x+.83*y);c.globalAlpha=.93;c.stroke(path);
-      c.lineWidth=.76;c.globalAlpha=.62;
+      c.lineWidth=5.15;c.globalAlpha=.19;c.stroke(path);
+      c.lineWidth=3.55+.22*Math.sin(x+.83*y);c.globalAlpha=.97;c.stroke(path);
+      c.lineWidth=.54;c.globalAlpha=.38;
       c.setLineDash([5.2,1.3,1.3,2.1,7.6,.9,3,1.8]);
       c.lineDashOffset=(x+3*y)%19;
-      c.translate(-1.67,-1.19);c.stroke(path);
+      c.translate(-1.6,-1.17);c.stroke(path);
       c.translate(2.9,2.51);c.lineDashOffset+=7;c.stroke(path);
     }
     c.restore();

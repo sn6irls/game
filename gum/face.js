@@ -30,7 +30,7 @@ function createFace(canvas, parts, reduce) {
       const time=t%12600,armTime=Math.max(0,t-offerAt)%14800;
       const hold=(clock,at,rise,stay,fall)=>idleGain*(
         smooth((clock-at)/rise)-smooth((clock-at-rise-stay)/fall));
-      const offer=hold(armTime,0,340,620,740)
+      const offer=hold(armTime,0,280,680,740)
         +.74*hold(armTime,5030,440,430,790)
         +.88*hold(armTime,9340,350,560,830);
       const tilt=hold(time,1380,1100,560,1320)-.76*hold(time,6070,1510,820,1430);
@@ -364,7 +364,8 @@ function createFace(canvas, parts, reduce) {
     if(speaking===value)return;
     speaking=value;
     if(mode==="idle"){
-      offerAt=value?Infinity:idleTime+65;
+      // Start the reach as the greeting fades, with no extra pause.
+      offerAt=value?idleTime+1160:Math.min(offerAt,idleTime);
       paint();
     }
   };

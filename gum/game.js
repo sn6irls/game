@@ -7,11 +7,7 @@
   const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
   const publicURL="https://sn6irls.github.io/game/gum/";
   const moods=["tease","shy","smile","bug"];
-  const messages={
-    tease:["속았지롱~ 메롱!","이 껌은 사실… 종이야!","이걸 읽는 사람은 바보래요~","딸기 맛은 내가 먹었지롱!","너 지금 웃었지?"],
-    shy:["좋아해 ♡","내일도 같이 집에 갈래?","사실 너 기다렸어.","오늘은 네 옆에 앉아도 돼?","너만 보면 자꾸 웃음이 나."],
-    smile:["오늘도 네 편이야!","같이 매점 갈래?","우리 평생 짝꿍 하자!","너한테만 하나 더 줄게!","네가 웃으면 나도 좋아!","오늘도 만나서 반가워 ♡"]
-  };
+  const messages=Letters.messages;
   const testOrder=["tease","shy","smile"];
   let drawIndex=0,gift=null,current,drag=null,phase="ready";
   let invited=true,stage="down",noticeTimer,progress=0,waiting,raf;
@@ -65,7 +61,7 @@
     if(unfold)$("#announcer").textContent=stage==="down"?"아랫면":"윗면";
   }
   function fit(){
-    if(prize.hidden||!message.textContent)return;
+    if(prize.hidden||!message.textContent||message.classList.contains("lettered"))return;
     let font=Math.min(prize.clientHeight*.34,game.clientWidth*.122);
     message.style.fontSize=font+"px";
     const body=message.firstElementChild;
@@ -117,6 +113,7 @@
     }else{
       const content=document.createElement("span");
       content.textContent=current.note;message.replaceChildren(content);
+      Letters.note(message,current.note);
       document.fonts.load("22px Gaegu",current.note).then(fit).catch(()=>{});
     }
     prize.hidden=false;wrapper.classList.add("reflecting");fold(0);prize.classList.add("arrive");fit();
@@ -218,7 +215,7 @@
     invited=false;current=null;stage="down";progress=0;grip=.5;game.classList.remove("extracted");stretch(0);face("idle");
     prize.hidden=true;prize.classList.remove("arrive");$("#prank").hidden=true;
     prize.classList.remove("collect");$("#prank").classList.remove("collect");
-    drawing.hidden=true;message.replaceChildren();change("ready");closeGreeting();
+    drawing.hidden=true;message.replaceChildren();message.classList.remove("lettered");change("ready");closeGreeting();
   }
   $("#again").onclick=()=>{
     if(phase!=="done")return;
@@ -255,10 +252,9 @@
   function view(url=""){
     sendURL=url;
     const sending=!!url;
-    clearTimeout(labelTimer);$("#copy span").textContent="링크 복사";
+    clearTimeout(labelTimer);copy.classList.remove("success");
     link.hidden=true;link.value="";
     editor.classList.toggle("sending",sending);
-    $("#editorTitle").textContent=sending?"친구한테 보내기":"쪽지쓰기";
     $("#compose").hidden=sending;
     back.hidden=$("#send").hidden=!sending;
     refresh();
@@ -304,8 +300,8 @@
     if(url!==sendURL||!editor.open)return;
     if(ok){
       link.hidden=true;copy.focus({preventScroll:true});
-      clearTimeout(labelTimer);$("#copy span").textContent="복사 완료";
-      labelTimer=setTimeout(()=>$("#copy span").textContent="링크 복사",1550);
+      clearTimeout(labelTimer);copy.classList.add("success");
+      labelTimer=setTimeout(()=>copy.classList.remove("success"),1550);
     }else status("주소를 복사해 주세요.");
   };
   share.onclick=async()=>{
@@ -321,14 +317,14 @@
   // Start the single greeting once the illustration and type are on screen.
   function greet(){
     if(!invited||phase!=="ready"||editor.open||drag)return;
-    invited=false;face.speak(true);hello.hidden=false;setTimeout(closeGreeting,2960);
+    invited=false;face.speak(true);hello.hidden=false;setTimeout(closeGreeting,1460);
   }
   const readyArt=face.ready.then(()=>{
     game.classList.add("loaded");
     // Arrive with a closed mouth. Only the first invitation starts this motion.
     if(!reduce)return new Promise(resolve=>setTimeout(resolve,490));
   });
-  const readyType=document.fonts.load("23px Gaegu","하나 먹을래?").catch(()=>{});
+  const readyType=Letters.ready;
   Promise.all([readyArt,Promise.race([readyType,new Promise(resolve=>setTimeout(resolve,1100))])]).then(()=>{
     requestAnimationFrame(()=>requestAnimationFrame(greet));
   }).catch(()=>notify("그림을 불러오지 못했어요. 새로고침해 주세요."));

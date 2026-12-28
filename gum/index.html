@@ -9,16 +9,18 @@
   <meta name="description" content="슈퍼짱의 껌종이 쪽지">
   <meta property="og:title" content="하나 먹을래?">
   <link rel="preload" href="assets/classroom.webp" as="image">
+  <link rel="preload" href="assets/buttons.webp" as="image">
   <link rel="preload" href="assets/super-parts.webp" as="image">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg?v=pencil">
-  <link rel="stylesheet" href="game.css?v=offer">
+  <link rel="stylesheet" href="game.css?v=letters">
   <script src="super-parts.js?v=guide" defer></script>
-  <script src="face.js?v=expression" defer></script>
+  <script src="face.js?v=letters" defer></script>
   <script src="materials.js?v=guide" defer></script>
   <script src="paper.js?v=guide" defer></script>
-  <script src="ink.js?v=pencil" defer></script>
+  <script src="ink.js?v=letters" defer></script>
   <script src="snow.js?v=classroom" defer></script>
-  <script src="game.js?v=offer" defer></script>
+  <script src="letters.js?v=letters" defer></script>
+  <script src="game.js?v=letters" defer></script>
 </head>
 <body>
   <img id="parts" src="assets/super-parts.webp" alt="" hidden>
@@ -34,18 +36,9 @@
         <path d="m16 10 6 6M10 22l9-9" stroke-width="1.5"/>
       </symbol>
       <symbol id="i-back" viewBox="0 0 32 32"><path d="M20 6 10 16l10 10" stroke-width="3"/></symbol>
-      <symbol id="i-check" viewBox="0 0 32 32"><path d="m5 16 7 7L27 8" stroke-width="3.5"/></symbol>
       <symbol id="i-undo" viewBox="0 0 32 32"><path d="M13 6 5 13l8 7M6 13h13a8 8 0 0 1 0 16h-7" stroke-width="2.7"/></symbol>
       <symbol id="i-erase" viewBox="0 0 32 32"><path d="m5 17 13-13q2-2 4 0l6 6q2 2 0 4L15 27H9l-4-5q-2-2 0-5Z" fill="#fffefa"/><path d="m10 12 11 9-6 6H9l-5-6q-1-2 1-4Z" fill="#efb7c5"/><path d="M9 27h18"/></symbol>
-      <symbol id="i-write" viewBox="0 0 36 34">
-        <rect x="2" y="6.5" width="32" height="22" rx="3" fill="#fffaf3"/>
-        <path d="m3 9 15 11 15-11M4 27l10-10m18 10L22 17"/>
-        <path d="M18 16c-6-6-12 2 0 8 12-6 6-14 0-8Z" fill="#e58a9a" stroke="#c56982" stroke-width="1.3"/>
-      </symbol>
-      <symbol id="i-again" viewBox="0 0 32 32"><path d="M6 13a11 11 0 1 1 1 10M5 5v9h9" stroke-width="3.6"/></symbol>
       <symbol id="i-close" viewBox="0 0 32 32"><path d="m9 9 14 14M9 23 23 9" stroke-width="3.4"/></symbol>
-      <symbol id="i-link" viewBox="0 0 32 32"><path d="M13 10l4-4a7 7 0 0 1 10 10l-4 4m-4 2-4 4A7 7 0 1 1 5 16l4-4m1 12 12-14" stroke-width="3"/></symbol>
-      <symbol id="i-share" viewBox="0 0 32 32"><path d="M6 15v12h20V15M16 20V4m-7 7 7-7 7 7" stroke-width="3"/></symbol>
       <symbol id="i-chevron" viewBox="0 0 42 32"><path d="m6 5 11 11-11 11m17-22 11 11-11 11" stroke-width="7"/></symbol>
     </defs>
   </svg>
@@ -61,7 +54,15 @@
         </div>
       </div>
       <div id="pull" class="hit" tabindex="0" role="slider" aria-label="껌을 아래로 당기기" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
-      <div id="hello" hidden>하나 먹을래?</div>
+      <div id="hello" hidden>
+        <svg viewBox="0 0 186 149" aria-hidden="true">
+          <defs><linearGradient id="ice" x1=".32" y1=".16" x2=".66" y2="1">
+            <stop stop-color="#fffefa"/><stop offset=".6" stop-color="#f2f8ff"/><stop offset="1" stop-color="#d4eefe"/>
+          </linearGradient></defs>
+          <path fill="url(#ice)" d="M2 106 Q43 114 43 79 C42 31 66 4 111 4 C156 4 182 31 182 80 C182 127 151 146 112 145 Q54 144 2 106Z"/>
+        </svg>
+        <span class="hand"><span>하나 먹을래?</span></span>
+      </div>
     </div>
     <div id="prize" hidden>
       <div id="wrapper" tabindex="0" role="slider" aria-label="아랫면 펼치기" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-orientation="vertical">
@@ -78,8 +79,8 @@
       <div class="burst"></div><img src="assets/bug.svg" alt="">
     </div>
     <div id="againRow" hidden>
-      <button id="again" class="btn"><svg class="icon"><use href="#i-again"/></svg>다시 뽑기</button>
-      <button id="make" class="btn hot"><svg class="icon"><use href="#i-write"/></svg>쪽지쓰기</button>
+      <button id="again" class="sticker"><span class="hand" data-sign="again"><span>다시 뽑기</span></span></button>
+      <button id="make" class="sticker"><span class="hand" data-sign="make"><span>쪽지쓰기</span></span></button>
     </div>
     <p class="sr" id="announcer" role="status" aria-live="polite"></p>
   </main>
@@ -87,7 +88,7 @@
     <div class="sheet">
       <div class="topline">
         <button class="round btn" id="back" aria-label="쪽지 수정" hidden><svg class="icon"><use href="#i-back"/></svg></button>
-        <h2 id="editorTitle">쪽지쓰기</h2>
+        <h2 id="editorTitle"><span class="hand" data-sign="make"><span>쪽지쓰기</span></span><span class="hand" data-sign="send"><span>친구한테 보내기</span></span></h2>
         <button class="round btn" id="close" aria-label="닫기"><svg class="icon"><use href="#i-close"/></svg></button>
       </div>
       <div class="letter">
@@ -105,17 +106,17 @@
         <fieldset>
           <legend class="sr">표정</legend>
             <div class="choices">
-              <label><input type="radio" name="mood" value="tease"><span><i></i>메롱</span></label>
-              <label><input type="radio" name="mood" value="shy" checked><span><i></i>부끄</span></label>
-              <label><input type="radio" name="mood" value="smile"><span><i></i>웃음</span></label>
-              <label><input type="radio" name="mood" value="bug"><span><img src="assets/bug.svg" alt="">벌레 보내기</span></label>
+              <label><input type="radio" name="mood" value="tease"><span><i></i><b class="hand" data-choice="tease"><span>메롱 표정</span></b></span></label>
+              <label><input type="radio" name="mood" value="shy" checked><span><i></i><b class="hand" data-choice="shy"><span>부끄 표정</span></b></span></label>
+              <label><input type="radio" name="mood" value="smile"><span><i></i><b class="hand" data-choice="smile"><span>빵긋 표정</span></b></span></label>
+              <label><input type="radio" name="mood" value="bug"><span><img src="assets/bug.svg" alt=""><b class="hand" data-choice="bug"><span>벌레 보내기</span></b></span></label>
             </div>
         </fieldset>
-        <button class="btn hot" id="complete" disabled><svg class="icon"><use href="#i-check"/></svg>완성</button>
+        <button class="sticker" id="complete" disabled><span class="hand" data-sign="complete"><span>완성!</span></span></button>
       </div>
       <div class="pair" id="send" hidden>
-        <button class="btn" id="copy"><svg class="icon"><use href="#i-link"/></svg><span aria-live="polite">링크 복사</span></button>
-        <button class="btn hot" id="share"><svg class="icon"><use href="#i-share"/></svg>공유하기</button>
+        <button class="sticker" id="copy"><span class="hand" data-sign="copy"><span>링크 복사</span></span><span class="copied">복사 완료</span></button>
+        <button class="sticker" id="share"><span class="hand" data-sign="share"><span>공유하기</span></span></button>
       </div>
       <input type="url" readonly id="link" aria-label="쪽지 링크" hidden>
       <p id="shareStatus" role="status" hidden></p>
