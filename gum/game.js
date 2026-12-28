@@ -80,12 +80,19 @@
     wrapper.setAttribute("aria-label",stage==="down"?"아랫면 아래로 펼치기":"윗면 위로 펼치기");
     drawPaper(stage,k,grip);
   }
-  function pullTravel(){return Math.min(game.clientWidth*.18,game.clientHeight*.097)}
+  // The stick is 520 units tall; 283 show at rest. Leave 29 units
+  // behind the lip so even the sloped far end stays inside the box.
+  const extraLength=208/4000;
+  function pullTravel(){
+    const handTravel=reduce?0:49/4000;
+    return Math.max(36,game.clientHeight*(extraLength+handTravel));
+  }
   function stretch(k){
     pull.setAttribute("aria-valuenow",Math.round(k*100));
     const travel=k*pullTravel();
     const follow=phase==="ready"?face.pull(k)*game.clientHeight:0;
-    $("#tab").style.setProperty("--draw",(travel-follow)+"px");
+    const extension=Math.min(travel-follow,k*game.clientHeight*extraLength);
+    $("#tab").style.setProperty("--draw",extension+"px");
   }
   function tween(from,to,ms,fn,done){
     cancelAnimationFrame(raf);const start=performance.now();

@@ -71,12 +71,7 @@ const Letters=(()=>{
     const c=board(316,226),g=c.getContext("2d");
     g.drawImage(sheets[1],355,382,170,96,73,3,170,96);
     g.drawImage(sheets[1],554,381,294,125,11,99,294,125);
-    const speech=outline(c,3.2,"#23599a"),ctx=speech.getContext("2d");
-    for(const [top,bottom] of [[0,99],[99,226]]){
-      const fill=tint(c,sunshine(ctx,top+7,bottom-10));
-      ctx.drawImage(fill,0,top,c.width,bottom-top,0,top,c.width,bottom-top);
-    }
-    return speech;
+    return tint(c,"#35a8df");
   }
   function choice(key){
     const [x,y,w,h]=faces[key],c=board(w,h),g=c.getContext("2d");
