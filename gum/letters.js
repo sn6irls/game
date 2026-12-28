@@ -36,12 +36,6 @@ const Letters=(()=>{
     }
     return tint(c,color);
   }
-  function sunshine(ctx,top,bottom){
-    const ink=ctx.createLinearGradient(0,top,0,bottom);
-    for(const [stop,color] of [[0,"#fff9a6"],[.24,"#ffd62f"],[.44,"#ffef87"],
-      [.57,"#bbf0ff"],[.75,"#58bfff"],[1,"#3681ed"]])ink.addColorStop(stop,color);
-    return ink;
-  }
   const cache=new Map();
   function sign(key){
     if(cache.has(key))return cache.get(key);
@@ -53,9 +47,7 @@ const Letters=(()=>{
     ctx.drawImage(shadow,6,15);
     for(let i=12;i>0;i-=2)ctx.drawImage(depth,i*.45,i);
     ctx.drawImage(border,0,0);ctx.drawImage(rim,0,1);
-    ctx.drawImage(tint(mask,"#214881"),0,3);
-    ctx.drawImage(tint(mask,"#fffde0"),0,-2);
-    ctx.drawImage(tint(mask,sunshine(ctx,27,h+17)),0,0);
+    ctx.drawImage(tint(mask,"#90deff"),0,0);
     cache.set(key,result);return result;
   }
   function mount(el,canvas){
@@ -140,9 +132,7 @@ const Letters=(()=>{
       const mask=board(width,height),g=mask.getContext("2d");
       g.imageSmoothingQuality="high";
       paint((src,x,y,w,h,left,top,dw=w,dh=h)=>g.drawImage(src,x-492,y-2158,w,h,left,top,dw,dh));
-      const ink=outline(mask,2.6,"#fff");
-      const art=outline(ink,6,"#23599a"),ctx=art.getContext("2d");
-      ctx.drawImage(tint(ink,sunshine(ctx,16,height-16)),0,0);
+      const art=outline(mask,2.6,"#35a8df");
       mount(document.querySelector("#quip [data-word="+key+"]"),art);
     }
     word("tongue",622,258,draw=>draw(phrase,1476,2449,605,236,9,10));

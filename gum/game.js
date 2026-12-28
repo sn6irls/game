@@ -12,9 +12,9 @@
   // After the first pull, cycle through each numbered set of notes.
   const order=messages.tease.flatMap((_,i)=>moods.slice(0,3).map(mood=>({mood,note:messages[mood][i]})));
   const prank={mood:"bug",note:""};
-  const randomPool=[...order,prank];
+  const cycle=[...order,prank];
   const quip=$("#quip");
-  let lineTimer;
+  let lineTimer,nextQuip="tongue";
   let drawIndex=0,gift=null,current,drag=null,phase="ready";
   let invited=true,stage="down",noticeTimer,progress=0,waiting,raf;
   const clamp=n=>Math.max(0,Math.min(1,n));
@@ -53,10 +53,10 @@
   gift=decode(location.hash)||prank;
   let lastWasBug=false;
   function draw(){
-    const pool=lastWasBug?order:randomPool;
+    const pool=lastWasBug?order:cycle;
     const result=gift||(randomPlay
       ?pool[Math.floor(Math.random()*pool.length)]
-      :order[drawIndex++%order.length]);
+      :cycle[drawIndex++%cycle.length]);
     gift=null;
     lastWasBug=result.mood==="bug";
     return result;
@@ -119,24 +119,21 @@
     quip.hidden=true;
     delete quip.dataset.line;
   }
-  function bugLines(){
-    function say(word){
-      quip.dataset.line=word;
-      quip.hidden=false;
-      $("#announcer").textContent=quip.querySelector('[data-word="'+word+'"] span').textContent;
-    }
-    say("tongue");
-    lineTimer=setTimeout(()=>{
-      say("fooled");
-      lineTimer=setTimeout(()=>{clearQuip();finishReaction()},1460);
-    },1260);
+  // Only a real bug pop advances the dialogue. Notes leave it untouched.
+  function bugLine(){
+    const word=nextQuip;
+    nextQuip=word==="tongue"?"fooled":"tongue";
+    quip.dataset.line=word;
+    quip.hidden=false;
+    $("#announcer").textContent=quip.querySelector('[data-word="'+word+'"] span').textContent;
+    lineTimer=setTimeout(()=>{clearQuip();finishReaction()},1460);
   }
   function react(){
     game.classList.add("learned");
     change("reacting");
     if(current.mood==="bug"){
       $("#announcer").textContent="벌레";
-      face("tease",null,bugLines);
+      face("tease",null,bugLine);
     }else{
       $("#announcer").textContent=current.strokes?"손그림 쪽지":current.note;
       face(current.mood,finishReaction);
@@ -275,7 +272,7 @@
       event.preventDefault();button.click();
     }
   },{passive:false});
-  window.addEventListener("hashchange",()=>{gift=decode(location.hash);editor.close();reset()});
+  window.addEventListener("hashchange",()=>{gift=decode(location.hash);nextQuip="tongue";editor.close();reset()});
   const mood=()=>$('#editor [name="mood"]:checked').value;
   const copy=$("#copy"),share=$("#share");
   const complete=$("#complete"),back=$("#back");

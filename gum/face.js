@@ -6,7 +6,7 @@ function createFace(canvas, parts, reduce) {
   const ease=x=>1-(1-clamp(x))**3;
   const smooth=x=>{const u=clamp(x);return u*u*(3-2*u)};
   const TAU=2*Math.PI;
-  const length={tease:2190,shy:7160,smile:1420};
+  const length={tease:2190,shy:6900,smile:1420};
   const hairGain=.8,pack=document.querySelector("#pack");
   const gripY=2846,shoulderY=1772,tabHeight=283;
   const pullReach=.03,pullDrop=8,releaseMs=430;
@@ -43,24 +43,23 @@ function createFace(canvas, parts, reduce) {
       p.mouth=t<pop?"blow":"tongue";
       if(t<pop)p.bubble=1.78*inflate**1.28;
       else p.pop=(t-pop)/410;
-      // One lean from the hips begins with the bubble. Keep the neck neutral.
-      // The pop drives one short recoil, not a wind-up before inflation.
-      const kick=step(pop,92)-step(pop+98,254);
-      const recover=step(pop+204,150)-step(pop+354,260);
-      const chin=step(pop+23,114)-step(pop+137,317);
-      p.turn=-.014*(step(90,1080)-step(pop,465))+.008*kick;
-      p.bob=-51*kick+10*recover;
-      p.dy=-9*chin+4*recover;
-      p.tilt=.012*chin;
+      // The torso holds its lean through the pop. The neck alone traces
+      // a small arc from low on one side to an upward flick, then rests.
+      const dip=step(pop-430,430)-step(pop,126);
+      const flick=step(pop,126)-step(pop+126,342);
+      p.turn=-.014*(step(90,1080)-step(pop+128,450));
+      p.tilt=-.032*dip+.021*flick;
+      p.dx=-3*dip+5*flick;
+      p.dy=16*dip-20*flick;
     }else if(type==="shy"){
       // Startle before the eyes dart away. The glances themselves are still.
       const flinch=step(0,78)-step(92,195);
       const tuck=step(18,88)-step(106,184);
       const side=(t>=300&&t<2200)||(t>=2470&&t<3060)||(t>=3260&&t<3620);
-      const pop=4560,pull=step(3710,570)-step(pop,280);
-      const squeeze=step(3900,490)-step(pop,115);
+      const pop=4300,pull=step(3710,480)-step(pop,280);
+      const squeeze=step(3900,315)-step(pop,115);
       p.blush=.32+.68*step(0,280);
-      p.eyes=t>=pop?"spiral":t>=4030?"shut":side?"side":"open";
+      p.eyes=t>=pop?"spiral":t>=pop-270?"shut":side?"side":"open";
       p.mouth=t>=pop?"shock":t>=3740?"tight":"shy";
       p.dx=10*pull+10*spring(pop,820);
       p.dy=9*tuck+6*pull+12*squeeze-29*spring(pop,670);
