@@ -23,20 +23,21 @@
   <link rel="preload" href="assets/classroom.webp?v=snowday" as="image">
   <link rel="preload" href="assets/stick.webp" as="image">
   <link rel="preload" href="assets/buttons.webp" as="image">
-  <link rel="preload" href="assets/super-parts.webp" as="image">
+  <link rel="preload" href="assets/super-parts.webp?v=whirl" as="image">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg?v=pencil">
-  <link rel="stylesheet" href="game.css?v=breeze">
-  <script src="super-parts.js?v=guide" defer></script>
-  <script src="face.js?v=breeze" defer></script>
+  <link rel="stylesheet" href="game.css?v=whirl">
+  <script src="super-parts.js?v=whirl" defer></script>
+  <script src="face.js?v=whirl" defer></script>
   <script src="materials.js?v=fold" defer></script>
   <script src="paper.js?v=fold" defer></script>
-  <script src="ink.js?v=snowday" defer></script>
+  <script src="ink.js?v=whirl" defer></script>
   <script src="snow.js?v=snowday" defer></script>
   <script src="letters.js?v=breeze" defer></script>
-  <script src="game.js?v=breeze" defer></script>
+  <script src="sound.js?v=whirl" defer></script>
+  <script src="game.js?v=whirl" defer></script>
 </head>
 <body>
-  <img id="parts" src="assets/super-parts.webp" alt="" hidden>
+  <img id="parts" src="assets/super-parts.webp?v=whirl" alt="" hidden>
   <img id="foilDown" src="assets/foil-down.png" alt="" hidden>
   <img id="foilUp" src="assets/foil-up.png" alt="" hidden>
   <img id="paperSheet" src="assets/paper.png" alt="" hidden>
@@ -96,8 +97,19 @@
       </div>
     </div>
     <div id="prank" hidden role="img" aria-label="깜짝! 장난감 벌레가 튀어나왔다!">
-      <div class="burst"></div><img src="assets/bug.svg" alt="">
+      <svg class="burst" viewBox="0 0 300 260" aria-hidden="true">
+        <polygon points="4,84 67,93 40,19 109,66 137,5 173,59 264,13 236,85 295,96 245,137 288,199 215,182 244,248 167,200 129,255 105,205 29,235 56,168 4,160 57,128"
+          fill="#fff" stroke="#438ee1" stroke-width="6" stroke-linejoin="round"/>
+      </svg>
+      <img src="assets/bug.webp" alt="">
     </div>
+    <button id="sound" type="button" aria-label="소리" aria-pressed="true" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
+        <path d="M3 9h4l5-4.5v15L7 15H3Z" fill="currentColor"/>
+        <path class="waves" d="M15 8.5q3.7 3.5 0 7M18.6 5.4q6.2 6.6 0 13.2"/>
+        <path class="muted" d="m16 9 5.5 6m0-6L16 15"/>
+      </svg>
+    </button>
     <div id="againRow" hidden>
       <button id="again" class="sticker"><span class="hand" data-sign="again"><span>다시 뽑기</span></span></button>
       <button id="make" class="sticker"><span class="hand" data-sign="make"><span>쪽지쓰기</span></span></button>
@@ -116,7 +128,7 @@
         <canvas id="pad" width="1024" height="576" aria-label="손그림 쪽지"></canvas>
         <span id="eraserTip" aria-hidden="true" hidden><svg class="icon"><use href="#i-erase"/></svg></span>
         <canvas id="finished" width="1024" height="576" role="img" aria-label="완성한 쪽지" hidden></canvas>
-        <div class="bugmsg" hidden><img src="assets/bug.svg" alt="벌레 보내기"></div>
+        <div class="bugmsg" hidden><img src="assets/bug.webp" alt="벌레 보내기"></div>
       </div>
       <div id="compose">
         <div class="pens" role="group" aria-label="그리기 도구">

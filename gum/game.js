@@ -24,6 +24,7 @@
     const toast=$("#toast");toast.textContent=s;toast.hidden=false;
     clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>toast.hidden=true,2600);
   }
+  const sound=createGumAudio($("#sound"));
   const face=createFace($("#chan"),$("#parts"),reduce);
   function closeGreeting(){hello.hidden=true;face.speak(false)}
   // g1 text, g2 colored pen, g3 pencil. Only the URL fragment carries the note.
@@ -126,17 +127,25 @@
     quip.dataset.line=word;
     quip.hidden=false;
     $("#announcer").textContent=quip.querySelector('[data-word="'+word+'"] span').textContent;
-    lineTimer=setTimeout(()=>{clearQuip();finishReaction()},1460);
+    lineTimer=setTimeout(()=>{clearQuip();finishReaction()},920);
   }
   function react(){
     game.classList.add("learned");
     change("reacting");
-    if(current.mood==="bug"){
-      $("#announcer").textContent="벌레";
-      face("tease",null,bugLine);
+    const {mood}=current,bug=mood==="bug";
+    $("#announcer").textContent=bug?"벌레":current.strokes?"손그림 쪽지":current.note;
+    if(bug||mood==="tease"){
+      if(bug)sound.play("spring");
+      face("tease",bug?null:finishReaction,()=>{
+        sound.play(bug?"bubble":"button");
+        if(bug)bugLine();
+      });
+    }else if(mood==="shy"){
+      face("shy",finishReaction,()=>{
+        sound.play("pop",.83);
+      });
     }else{
-      $("#announcer").textContent=current.strokes?"손그림 쪽지":current.note;
-      face(current.mood,finishReaction);
+      face("smile",finishReaction);
     }
   }
   function take(){
@@ -197,7 +206,10 @@
     el.setPointerCapture(e.pointerId);
   }
   function update(k){
-
+    if(!progress&&k>0){
+      if(phase==="ready")sound.play("foil",.72);
+      else if(phase==="unfold")sound.play(stage);
+    }
     progress=k>.984?1:clamp(k);
     if(phase==="ready")stretch(progress);
     else fold(progress);
@@ -259,25 +271,27 @@
     if(phase!=="done")return;
     const bug=current.mood==="bug";
     change("collect");
+    sound.play(bug?"button":"collect");
     (bug?$("#prank"):prize).classList.add("collect");
     waiting=setTimeout(()=>{
       reset();pull.focus({preventScroll:true});
     },reduce?10:bug?440:625);
   };
   // Some phones suppress the first synthetic click immediately after a swipe.
-  again.addEventListener("touchend",event=>{
-    const button=event.target.closest("button"),touch=event.changedTouches[0];
+  for(const group of [again,editor])group.addEventListener("touchend",event=>{
+    const button=event.target.closest("button,.choices label"),touch=event.changedTouches[0];
     if(!button||!event.cancelable||!touch||event.touches.length)return;
+    if(button.matches("#copy,#share"))return;
     if(button.contains(document.elementFromPoint(touch.clientX,touch.clientY))){
-      event.preventDefault();button.click();
+      event.preventDefault();(button.querySelector("input")||button).click();
     }
   },{passive:false});
-  window.addEventListener("hashchange",()=>{gift=decode(location.hash);nextQuip="tongue";editor.close();reset()});
+  window.addEventListener("hashchange",()=>{gift=decode(location.hash);nextQuip="tongue";editor.close();sound.stop();reset()});
   const mood=()=>$('#editor [name="mood"]:checked').value;
   const copy=$("#copy"),share=$("#share");
   const complete=$("#complete"),back=$("#back");
   let sendURL="";
-  const ink=Ink.editor($("#pad"),refresh);
+  const ink=Ink.editor($("#pad"),refresh,sound.mark);
   function status(s){
     const el=$("#shareStatus");el.textContent=s;el.hidden=!s;
   }
@@ -303,7 +317,7 @@
     try{
       const base=location.protocol==="file:"?publicURL:location.origin+location.pathname;
       // The preview is public and cacheable. The drawing stays in the fragment.
-      return base+"?v=breeze"+(randomPlay?"&mode=random":"")+encode(ink.bytes(moods.indexOf(mood())));
+      return base+"?v=whirl"+(randomPlay?"&mode=random":"")+encode(ink.bytes(moods.indexOf(mood())));
     }catch(e){status(e.message);return ""}
   }
   $("#make").onclick=()=>{
@@ -313,13 +327,19 @@
   editor.onclick=e=>{if(e.target===editor)editor.close()};
   $("#close").onclick=()=>editor.close();
   editor.onchange=refresh;
+  document.addEventListener("click",event=>{
+    const target=event.target;
+    if(target.closest("#make,#copy,#share"))sound.play("button");
+    else if(target.closest("#pencil,#erase,.choices input"))sound.play("choice");
+    else if(target.closest("#back,#close,#undo")||target===editor)sound.play("back");
+  });
   complete.onclick=()=>{
     const url=giftURL();if(!url)return;
     // Use the compressed drawing here so the sender sees exactly what will arrive.
     const note=decode(new URL(url).hash);
     if(!note)return;
     Ink.paint($("#finished"),note.strokes);
-    view(url);copy.focus({preventScroll:true});
+    sound.play("done");view(url);copy.focus({preventScroll:true});
   };
   back.onclick=()=>{view();complete.focus({preventScroll:true})};
   link.onclick=()=>link.select();
@@ -353,7 +373,7 @@
   // Start the single greeting once the illustration and type are on screen.
   function greet(){
     if(!invited||phase!=="ready"||editor.open||drag)return;
-    invited=false;face.speak(true);hello.hidden=false;setTimeout(closeGreeting,1460);
+    invited=false;face.speak(true);hello.hidden=false;sound.play("bubble");setTimeout(closeGreeting,1460);
   }
   const readyArt=face.ready.then(()=>{
     game.classList.add("loaded");

@@ -7,6 +7,8 @@ function createFace(canvas, parts, reduce) {
   const smooth=x=>{const u=clamp(x);return u*u*(3-2*u)};
   const TAU=2*Math.PI;
   const length={tease:2190,shy:6900,smile:1420};
+  const shyPop=4300,eyeFrameMs=330;
+  const spiralEyes=["spiral1","spiral2","spiral3"];
   const hairGain=.8,pack=document.querySelector("#pack");
   const gripY=2846,shoulderY=1772,tabHeight=283;
   const pullReach=.03,pullDrop=8,releaseMs=430;
@@ -55,10 +57,10 @@ function createFace(canvas, parts, reduce) {
       const flinch=step(0,78)-step(92,195);
       const tuck=step(18,88)-step(106,184);
       const side=(t>=300&&t<2200)||(t>=2470&&t<3060)||(t>=3260&&t<3620);
-      const pop=4300,pull=step(3710,480)-step(pop,280);
+      const pop=shyPop,pull=step(3710,480)-step(pop,280);
       const squeeze=step(3900,315)-step(pop,115);
       p.blush=.32+.68*step(0,280);
-      p.eyes=t>=pop?"spiral":t>=pop-270?"shut":side?"side":"open";
+      p.eyes=t>=pop-270?"shut":side?"side":"open";
       p.mouth=t>=pop?"shock":t>=3740?"tight":"shy";
       p.dx=10*pull+10*spring(pop,820);
       p.dy=9*tuck+6*pull+12*squeeze-29*spring(pop,670);
@@ -70,7 +72,9 @@ function createFace(canvas, parts, reduce) {
         p.wind=19*spring(pop+50,960);
         p.tail=clamp((t-pop)/1430);
         p.steam=(t-pop)/1110;
-        p.spin=TAU*1.8*ease((t-pop)/2520);
+        // Keep each drawing at its original angle for a full exposure.
+        const index=reduce?0:Math.floor((t-pop)/eyeFrameMs)%spiralEyes.length;
+        p.eyes=spiralEyes[index];
       }
     }else{
       // One quick shoulder lift. The head catches up and nods on the way down.
@@ -84,7 +88,7 @@ function createFace(canvas, parts, reduce) {
       p.wind=8*spring(60,860);
       p.tail=clamp((t-25)/1240);
     }
-    if(reduce)Object.assign(p,{dx:0,dy:0,tilt:0,turn:0,reach:0,bob:0,wind:0,tail:0,spin:0});
+    if(reduce)Object.assign(p,{dx:0,dy:0,tilt:0,turn:0,reach:0,bob:0,wind:0,tail:0});
     return p;
   }
 
@@ -121,26 +125,6 @@ function createFace(canvas, parts, reduce) {
     c.drawImage(sheet,left-margin,top);
   }
 
-  // Temporary spiral eyes and surprised mouth follow the fifth shy guide.
-  function dizzy(c,angle){
-    for(const [x,y,dir] of [[1200,1271,1],[1554,1216,-1]]){
-      c.save();c.translate(x,y);c.rotate(-.18);c.scale(dir,1);
-      c.rotate(angle);c.strokeStyle="#201716";c.lineCap="round";c.lineWidth=15;
-      c.beginPath();
-      for(let i=0;i<=100;i++){
-        const a=i*.103-.6,r=9+79*i/100;
-        c.lineTo(r*Math.cos(a),r*.9*Math.sin(a));
-      }
-      c.stroke();c.restore();
-    }
-    c.save();c.translate(1412,1452);c.rotate(-.14);
-    c.fillStyle="#ae5b72";c.strokeStyle="#9d5b5d";c.lineWidth=5;
-    const mouth=new Path2D("M-62 14Q-66-28-32-28L33-27Q71-26 60 15Q55 26 36 20Q0 10-41 23Q-59 28-62 14Z");
-    c.fill(mouth);c.stroke(mouth);
-    c.fillStyle="#ffdbbd";c.fill(new Path2D("M-48 16Q-53 4-39-2Q-46 5-44 14M46-5Q59 5 49 14Z"));
-    c.fillStyle="#e5b67c";c.beginPath();c.ellipse(0,36,21,3,0,0,TAU);c.fill();
-    c.restore();
-  }
   function effects(c,p){
     if(p.bubble>0){
       c.save();c.translate(1376,1450);c.scale(p.bubble,p.bubble);
@@ -247,11 +231,8 @@ function createFace(canvas, parts, reduce) {
     sprite(c,"face");ponytail(c,p.tail);
     sprite(c,"tie");hair(c,"fringe",1270,1690,p.wind);
     if(p.blush){c.globalAlpha=p.blush;sprite(c,"blush");c.globalAlpha=1}
-    if(p.eyes==="spiral")dizzy(c,p.spin);
-    else{
-      sprite(c,p.eyes);
-      if(p.mouth)sprite(c,p.mouth);
-    }
+    sprite(c,p.eyes);
+    if(p.mouth)sprite(c,p.mouth);
     effects(c,p);
     c.restore();
     offer();sprite(c,"box");sprite(c,"hand");
@@ -278,7 +259,7 @@ function createFace(canvas, parts, reduce) {
     previous=p;
     ctx.clearRect(0,0,canvas.width,canvas.height);
     ctx.save();ctx.scale(canvas.width/2800,canvas.height/4000);puppet(ctx,p);ctx.restore();
-    if(p.pop>=0&&onPop){const speak=onPop;onPop=null;speak()}
+    if((p.pop>=0||p.steam>=0)&&onPop){const cue=onPop;onPop=null;cue()}
     canvas.dataset.eyes=p.eyes;canvas.dataset.mouth=p.mouth||"laugh";
   }
   function scheduleBlink(first=false){
@@ -299,11 +280,20 @@ function createFace(canvas, parts, reduce) {
     if(t-idleTime>=32){idleTime=t;paint()}
     frame=requestAnimationFrame(idle);
   }
+  // After the puff and hair animation settle, redraw only on eye changes.
+  // set() cancels this timer along with the regular idle blink.
+  function holdSpiral(){
+    const elapsed=performance.now()-start;
+    paint(elapsed);
+    const delay=eyeFrameMs-(elapsed-shyPop)%eyeFrameMs;
+    blinkTimer=setTimeout(holdSpiral,Math.ceil(delay));
+  }
   function animate(now){
     const duration=length[mode],elapsed=Math.max(0,now-start);
     const t=reduce?duration:Math.min(duration,elapsed);
     paint(t);
     if(t<duration){frame=requestAnimationFrame(animate);return}
+    if(mode==="shy"&&!reduce)holdSpiral();
     const done=onEnd;onEnd=null;
     done?.();
   }

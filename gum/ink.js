@@ -148,7 +148,7 @@ const Ink = (()=>{
     if(!paths.has(line))paths.set(line,strokePath(line));
     return probe.isPointInStroke(paths.get(line),x,y);
   }
-  function editor(canvas,changed){
+  function editor(canvas,changed,mark){
     const pencil=document.querySelector("#pencil"),undo=document.querySelector("#undo"),erase=document.querySelector("#erase");
     let lines=[],erasing=false,active=null,redraw=0;
     const history=[];
@@ -204,8 +204,9 @@ const Ink = (()=>{
         if(last&&Math.hypot(last[0]-xy[0],last[1]-xy[1])<1.2)return;
         if(p.length>=2400)active.line.points=simplify(p,.7);
         active.line.points.push(xy);
+        if(last)mark("pencil");
       }else{
-        const from=active.last||xy;
+        const from=active.last||xy,count=lines.length;
         // Interpolate even a fast swipe between two distant pointer events.
         const dx=xy[0]-from[0],dy=xy[1]-from[1];
         if(active.last&&!dx&&!dy)return;
@@ -214,6 +215,7 @@ const Ink = (()=>{
           const x=from[0]+dx*i/steps,y=from[1]+dy*i/steps;
           lines=lines.filter(line=>!touches(line,x,y));
         }
+        if(lines.length!==count)mark("erase");
         active.last=xy;
       }
       schedule();
