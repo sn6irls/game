@@ -8,7 +8,12 @@
   const publicURL="https://sn6irls.github.io/game/gum/";
   const moods=["tease","shy","smile","bug"];
   const messages=Letters.messages;
-  const testOrder=["tease","shy","smile"];
+  const randomPlay=(new URLSearchParams(location.search).get("mode")||game.dataset.play)==="random";
+  // Round 1 of each expression, then 2 and 3. The tenth pull tests the prank.
+  const order=messages.tease.flatMap((_,i)=>moods.slice(0,3).map(mood=>({mood,note:messages[mood][i]})));
+  order.push({mood:"bug",note:""});
+  const quip=$("#quip");
+  let lineTimer;
   let drawIndex=0,gift=null,current,drag=null,phase="ready";
   let invited=true,stage="down",noticeTimer,progress=0,waiting,raf;
   const clamp=n=>Math.max(0,Math.min(1,n));
@@ -46,9 +51,8 @@
   gift=decode(location.hash);
   function draw(){
     if(gift){const once=gift;gift=null;return once}
-    const mood=testOrder[drawIndex++%testOrder.length];
-    const list=messages[mood];
-    return {mood,note:list?list[Math.floor(Math.random()*list.length)]:""};
+    const index=randomPlay?Math.floor(Math.random()*order.length):drawIndex++%order.length;
+    return order[index];
   }
   function change(next) {
     phase=next;game.dataset.phase=next;
@@ -92,15 +96,37 @@
     }
     raf=requestAnimationFrame(step);
   }
+  function finishReaction(){
+    change("done");
+    if(game.classList.contains("keys"))$("#again").focus({preventScroll:true});
+  }
+  function clearQuip(){
+    clearTimeout(lineTimer);
+    quip.hidden=true;
+    delete quip.dataset.line;
+  }
+  function bugLines(){
+    function say(word){
+      quip.dataset.line=word;
+      quip.hidden=false;
+      $("#announcer").textContent=quip.querySelector('[data-word="'+word+'"] span').textContent;
+    }
+    say("tongue");
+    lineTimer=setTimeout(()=>{
+      say("fooled");
+      lineTimer=setTimeout(()=>{clearQuip();finishReaction()},1460);
+    },1260);
+  }
   function react(){
-    const bug=current.mood==="bug";
     game.classList.add("learned");
     change("reacting");
-    $("#announcer").textContent=bug?"벌레":current.strokes?"손그림 쪽지":current.note;
-    face(bug?"tease":current.mood,()=>{
-      change("done");
-      if(game.classList.contains("keys"))$("#again").focus({preventScroll:true});
-    });
+    if(current.mood==="bug"){
+      $("#announcer").textContent="벌레";
+      face("tease",null,bugLines);
+    }else{
+      $("#announcer").textContent=current.strokes?"손그림 쪽지":current.note;
+      face(current.mood,finishReaction);
+    }
   }
   function take(){
     invited=false;change("taking");closeGreeting();face.settle();current=draw();stage="down";
@@ -212,7 +238,7 @@
   }
   window.addEventListener("blur",cancelDrag);
   function reset(){
-    cancelDrag();cancelAnimationFrame(raf);clearTimeout(waiting);
+    cancelDrag();cancelAnimationFrame(raf);clearTimeout(waiting);clearQuip();
     invited=false;current=null;stage="down";progress=0;grip=.5;game.classList.remove("extracted");stretch(0);face("idle");
     prize.hidden=true;prize.classList.remove("arrive");$("#prank").hidden=true;
     prize.classList.remove("collect");$("#prank").classList.remove("collect");
@@ -266,7 +292,7 @@
   function giftURL(){
     try{
       const base=location.protocol==="file:"?publicURL:location.origin+location.pathname;
-      return base+encode(ink.bytes(moods.indexOf(mood())));
+      return base+(randomPlay?"?mode=random":"")+encode(ink.bytes(moods.indexOf(mood())));
     }catch(e){status(e.message);return ""}
   }
   $("#make").onclick=()=>{

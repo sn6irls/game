@@ -12,7 +12,7 @@ img,svg{display:block;pointer-events:none;-webkit-user-drag:none}
 .defs,.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #game{--gum-x:-8.53cqh;--bottom:max(calc(7.2 * var(--u)),calc(var(--bot) + 10px));position:relative;overflow:hidden;isolation:isolate;width:var(--w);height:100vh;height:100dvh;max-height:calc(241 * var(--u));background:#f3f6fb;box-shadow:0 0 0 1px #fff,0 8px 32px #48677a38;touch-action:none;container-type:size}
 /* Center the original photo at full height. Snow uses the same pixel coordinates. */
-.scene{position:absolute;top:0;left:50%;transform:translateX(-50%);height:100%;aspect-ratio:27/40;pointer-events:none;background:url(assets/classroom.webp?v=photo) center / 100% 100% no-repeat}
+.scene{position:absolute;top:0;left:50%;transform:translateX(-50%);height:100%;aspect-ratio:27/40;pointer-events:none;background:url(assets/classroom.webp?v=notes) center / 100% 100% no-repeat}
 #snow{display:block;width:100%;height:auto}
 .icon{height:1.32em;width:1.32em;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none;flex-shrink:0}
 #rig{position:absolute;height:100%;aspect-ratio:7/10;left:calc(50% - 35cqh);top:0;pointer-events:none}
@@ -81,10 +81,10 @@ img,svg{display:block;pointer-events:none;-webkit-user-drag:none}
 .hand.lettered>span,#message.lettered>span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
 #message.lettered{inset:0;transform:none}
 #message.lettered canvas{width:100%;height:100%;object-fit:contain}
-#hello{position:absolute;top:36%;translate:0 -70%;right:calc(50% - min(49cqw,25cqh));width:min(calc(63cqw - 10.5cqh),21cqh);aspect-ratio:186/149;color:#215b9a;font:6cqw/1.1 Gaegu,sans-serif;text-align:center;pointer-events:none;transform-origin:8% 72%;animation:greet 1.45s both}
-#hello svg{width:100%;height:100%;filter:drop-shadow(0 .55cqw .6cqw #37254530)}
-#hello .hand{position:absolute;width:55%;left:33%;top:50%;transform:translateY(-48%);text-shadow:0 1px white;word-break:keep-all}
-#hello canvas{filter:drop-shadow(0 1px 0 #fff) drop-shadow(0 0 .35px #357ec0)}
+.speech{position:absolute;top:36%;translate:0 -70%;right:calc(50% - min(49cqw,25cqh));width:min(calc(63cqw - 10.5cqh),21cqh);aspect-ratio:186/149;color:#215b9a;font:6cqw/1.1 Gaegu,sans-serif;text-align:center;pointer-events:none;transform-origin:8% 72%;animation:greet 1.45s both}
+.speech svg{width:100%;height:100%;filter:drop-shadow(0 .55cqw .6cqw #37254530)}
+.speech .hand{position:absolute;width:55%;left:33%;top:50%;transform:translateY(-48%);text-shadow:0 1px white;word-break:keep-all}
+.speech canvas{filter:drop-shadow(0 1px 0 #fff) drop-shadow(0 0 .35px #357ec0)}
 .sticker{display:grid;place-items:center;position:relative;color:#285a9c;font:bold 6.4cqw/1 Gaegu,sans-serif;white-space:nowrap;transition:transform .13s ease,filter .13s ease;filter:drop-shadow(0 2px 2px #173d683d);border-radius:5cqw;min-height:44px}
 .sticker .hand{width:100%}
 .sticker:active{transform:translateY(2px) scale(.94)}
@@ -141,10 +141,14 @@ fieldset{margin:0;padding:0;border:0;min-width:0}
 #toast{position:fixed;bottom:12%;left:50%;transform:translateX(-50%);background:var(--ink);color:white;padding:12px 22px;border-radius:24px}
 
 
+#quip{animation:quipIn .22s cubic-bezier(.22,.8,.35,1.24) both}
+#quip .hand{left:29.5%;width:62%;font-size:4.45cqw;white-space:nowrap;animation:quipIn .18s ease-out}
+#quip[data-line=tongue] [data-word=fooled],#quip[data-line=fooled] [data-word=tongue]{display:none}
+@keyframes quipIn{from{opacity:0;scale:.76}to{opacity:1;scale:1}}
 @keyframes greet{0%,100%{scale:.3;opacity:0}12%{scale:1.045;opacity:1}16%,86%{scale:1;opacity:1}}
 @keyframes nudge{0%,100%{translate:0 -6%}45%{translate:0 11%}}
 @keyframes up{from{opacity:0;translate:0 20px}to{opacity:1;translate:0 0}}
 @keyframes arrive{from{transform:translate(var(--gum-x),calc(22.3cqh + min(9cqw,4.85cqh) - 50%)) rotate(-90deg) scale(.36,.66);opacity:.5}65%{transform:translateY(-4%) rotate(4deg) scale(1.04)}to{transform:none}}
 @keyframes leap{0%{transform:translate(var(--gum-x),5%) rotate(46deg) scale(.08)}42%{transform:translate(-1%,-54%) rotate(-21deg) scale(1.6)}70%{transform:translateY(-50%) rotate(9deg) scale(.81)}100%{transform:translateY(-50%)}}
 @keyframes jitter{0%{transform:rotate(-6deg) translateY(-2%)}100%{transform:rotate(5deg) translateY(1%)}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition:none!important}#hello{animation:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition:none!important}.speech{animation:none;opacity:1}}

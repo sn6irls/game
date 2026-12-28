@@ -12,7 +12,7 @@ function createFace(canvas, parts, reduce) {
   const pullReach=.03,pullDrop=8,releaseMs=430;
   let idleTime=0,idleGain=1,offerAt=0,held=false,tension=0;
   let previous=null;
-  let mode="idle",start=0,onEnd,frame,blinkTimer,lid="open",speaking=false,loaded=false;
+  let mode="idle",start=0,onEnd,onPop,frame,blinkTimer,lid="open",speaking=false,loaded=false;
   const rest=()=>({eyes:"open",mouth:"quiet",dx:0,dy:0,tilt:0,turn:0,reach:0,bob:0,wind:0,tail:0,blush:0});
 
   function pose(type,t){
@@ -280,6 +280,7 @@ function createFace(canvas, parts, reduce) {
     previous=p;
     ctx.clearRect(0,0,canvas.width,canvas.height);
     ctx.save();ctx.scale(canvas.width/2800,canvas.height/4000);puppet(ctx,p);ctx.restore();
+    if(p.pop>=0&&onPop){const speak=onPop;onPop=null;speak()}
     canvas.dataset.eyes=p.eyes;canvas.dataset.mouth=p.mouth||"laugh";
   }
   function icons(){
@@ -319,9 +320,9 @@ function createFace(canvas, parts, reduce) {
     const done=onEnd;onEnd=null;
     done?.();
   }
-  function set(next,done=null){
+  function set(next,done=null,pop=null){
     clearTimeout(blinkTimer);cancelAnimationFrame(frame);
-    mode=next;lid="open";onEnd=done;
+    mode=next;lid="open";onEnd=done;onPop=pop;
     canvas.dataset.mood=mode;
     if(!loaded)return;
     start=performance.now();
@@ -370,7 +371,7 @@ function createFace(canvas, parts, reduce) {
     }
   };
   set.ready=parts.decode().then(()=>{
-    loaded=true;icons();set(mode,onEnd);
+    loaded=true;icons();set(mode,onEnd,onPop);
   });
   return set;
 }

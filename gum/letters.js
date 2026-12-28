@@ -2,9 +2,7 @@
 // Sprite coordinates refer to the original handwriting sheets, in pixels.
 const Letters=(()=>{
   const sheets=[
-      "assets/moods.webp","assets/buttons.webp","assets/tease-a.webp","assets/tease-b.webp",
-      "assets/tease-c.webp","assets/shy-ab.webp","assets/shy-c.webp","assets/smile-a.webp",
-      "assets/smile-b.webp","assets/smile-c.webp"
+      "assets/moods.webp","assets/buttons.webp"
   ].map(src=>{
     const img=new Image();img.src=src;
     return img;
@@ -93,45 +91,73 @@ const Letters=(()=>{
     for(const el of document.querySelectorAll("[data-choice]"))mount(el,choice(el.dataset.choice));
   }).catch(()=>{});
 
-  // Each line is centered by its ink bounds, not the PNG's transparent padding.
-  // A piece is [sheet, x, y, width, height, horizontal offset, vertical offset].
-  const byMood={
-    tease:{
-      "속았지 메롱!":[[.82,282,[2,55,63,340,185,0],[2,397,63,135,130,342],
-      [2,664,63,143,185,552],[2,1032,63,96,185,716],[7,1178,73,39,148,845,20]]],
-      "바보래요~":[[.98,282,[3,64,78,658,142,0],[2,836,124,135,77,690,32]]],
-      "내가 다 먹었지롱":[[.78,203,[4,34,102,628,148,0]],[.78,361,[4,787,87,684,187,0]]],
-    },shy:{
-      "조아해":[[1.17,282,[5,17,58,423,127,0]]],
-      "내일 집 같이 갈래?":[[.89,202,[5,523,48,495,153,0]],[.89,364,[5,1114,40,749,173,0]]],
-      "너 옆자리 앉아도 돼?":[[.89,202,[6,36,57,662,164,0]],[.89,362,[6,813,64,777,145,0]]],
-    },smile:{
-      "같이 매점 가자!":[[.88,202,[7,76,72,686,170,0]],[.9,365,[7,839,72,378,155,0]]],
-      "우리 평생 베프 하자":[[.92,201,[8,21,59,668,148,0]],[.92,365,[8,800,47,682,136,0]]],
-      "나랑 친구해줘서 고마워":[[.83,132,[9,27,52,311,151,0]],[.83,281,[9,427,52,802,153,0]],[.83,432,[9,1360,62,443,141,0]]]
-    }
+  // Fixed 1680 × 740 window from each 2700 × 4000 source, with the same
+  // transparent margins on all nine sheets. Preserve the artist's line breaks.
+  const catalog={
+    tease:[
+      ["속았징 메~롱","assets/tease-1.webp"],
+      ["바보래요ㅋ","assets/tease-2.webp"],
+      ["내가 다 먹었지롱","assets/tease-3.webp"]
+    ],
+    shy:[
+      ["조아해","assets/shy-1.webp"],
+      ["내일 집 같이 갈래?","assets/shy-2.webp"],
+      ["너 옆자리 앉아도 돼?","assets/shy-3.webp"]
+    ],
+    smile:[
+      ["나랑 친구해줘서 고마워","assets/smile-1.webp"],
+      ["우리 평생 베프 하자","assets/smile-2.webp"],
+      ["같이 매점 가자!","assets/smile-3.webp"]
+    ]
   };
-  const notes=Object.assign({},...Object.values(byMood));
-  const messages=Object.fromEntries(Object.entries(byMood).map(([m,items])=>[m,Object.keys(items)]));
-
-  async function note(el,text){
-    if(!Object.hasOwn(notes,text))return;
-    const rows=notes[text],label=el.firstElementChild;
-    const glyphs=rows.flatMap(row=>row.slice(2));
-    try{
-      await Promise.all([...new Set(glyphs.map(g=>g[0]))].map(id=>sheets[id].decode()));
-    }catch{return}
-    if(label!==el.firstElementChild||el.textContent!==text)return;
-    const c=board(960,564),g=c.getContext("2d");
-    g.imageSmoothingQuality="high";
-    for(const [size,cy,...pieces] of rows){
-      const width=Math.max(...pieces.map(p=>p[5]+p[3]));
-      const height=Math.max(...pieces.map(p=>(p[6]||0)+p[4]));
-      for(const [id,x,y,w,h,dx,dy=0] of pieces){
-        g.drawImage(sheets[id],x,y,w,h,480+(dx-width/2)*size,cy+(dy-height/2)*size,w*size,h*size);
-      }
+  const art=new Map(Object.values(catalog).flat());
+  const messages=Object.fromEntries(Object.entries(catalog).map(([m,list])=>[m,list.map(([text])=>text)]));
+  const images=new Map();
+  async function load(src){
+    if(!images.has(src)){
+      const img=new Image();img.src=src;images.set(src,img);
     }
+    const image=images.get(src);
+    await image.decode();
+    return image;
+  }
+  async function note(el,text){
+    const label=el.firstElementChild;
+    if(!art.has(text))return;
+    let image;
+    try{image=await load(art.get(text))}catch{return}
+    if(label!==el.firstElementChild||el.textContent!==text)return;
+    const c=board(1440,846),g=c.getContext("2d");
+    g.imageSmoothingQuality="high";
+    g.translate(c.width/2,c.height/2);
+    // The provided handwriting already includes the tilt of the open paper.
+    g.rotate(-3.1*Math.PI/180);
+    g.scale(2/3,2/3);
+    g.drawImage(image,-840,-370);
     mount(el,c);
   }
+
+  // Reuse the supplied lettering in the two prank balloons. Positions refer
+  // to the artist's source coordinates, before the common transparent crop.
+  async function prankWords(){
+    const [phrase,question]=await Promise.all([catalog.tease[0],catalog.shy[1]].map(item=>load(item[1])));
+    function word(key,width,height,paint){
+      const mask=board(width,height),g=mask.getContext("2d");
+      g.imageSmoothingQuality="high";
+      paint((src,x,y,w,h,left,top,dw=w,dh=h)=>g.drawImage(src,x-492,y-2158,w,h,left,top,dw,dh));
+      const ink=outline(mask,2.6,"#fff");
+      const art=outline(ink,6,"#23599a"),ctx=art.getContext("2d");
+      ctx.drawImage(tint(ink,sunshine(ctx,16,height-16)),0,0);
+      mount(document.querySelector("#quip [data-word="+key+"]"),art);
+    }
+    word("tongue",622,258,draw=>draw(phrase,1476,2449,605,236,9,10));
+    word("fooled",708,246,draw=>{
+      draw(phrase,637,2365,144,233,4,8);
+      draw(phrase,850,2395,217,238,156,6);
+      draw(phrase,1096,2426,185,148,385,25,194,175);
+      draw(question,1948,2586,84,181,590,26,91,196);
+    });
+  }
+  prankWords().catch(()=>{}); // Plain text remains if a sheet cannot be decoded.
   return {ready,messages,note};
 })();

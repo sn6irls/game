@@ -8,20 +8,20 @@
   <title>하나 먹을래?</title>
   <meta name="description" content="슈퍼짱의 껌종이 쪽지">
   <meta property="og:title" content="하나 먹을래?">
-  <link rel="preload" href="assets/classroom.webp?v=photo" as="image">
+  <link rel="preload" href="assets/classroom.webp?v=notes" as="image">
   <link rel="preload" href="assets/stick.webp" as="image">
   <link rel="preload" href="assets/buttons.webp" as="image">
   <link rel="preload" href="assets/super-parts.webp" as="image">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg?v=pencil">
-  <link rel="stylesheet" href="game.css?v=fold">
+  <link rel="stylesheet" href="game.css?v=notes">
   <script src="super-parts.js?v=guide" defer></script>
-  <script src="face.js?v=fold" defer></script>
+  <script src="face.js?v=notes" defer></script>
   <script src="materials.js?v=fold" defer></script>
   <script src="paper.js?v=fold" defer></script>
   <script src="ink.js?v=winter" defer></script>
   <script src="snow.js?v=photo" defer></script>
-  <script src="letters.js?v=sky" defer></script>
-  <script src="game.js?v=fold" defer></script>
+  <script src="letters.js?v=notes" defer></script>
+  <script src="game.js?v=notes" defer></script>
 </head>
 <body>
   <img id="parts" src="assets/super-parts.webp" alt="" hidden>
@@ -30,6 +30,10 @@
   <img id="paperSheet" src="assets/paper.png" alt="" hidden>
   <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <defs>
+          <linearGradient id="ice" x1=".32" y1=".16" x2=".66" y2="1">
+            <stop stop-color="#fffefa"/><stop offset=".6" stop-color="#f2f8ff"/><stop offset="1" stop-color="#d4eefe"/>
+          </linearGradient>
+          <path id="wordBalloon" fill="url(#ice)" d="M2 106 Q43 114 43 79 C42 31 66 4 111 4 C156 4 182 31 182 80 C182 127 151 146 112 145 Q54 144 2 106Z"/>
       <symbol id="i-pencil" viewBox="0 0 32 32">
         <path fill="#f9d591" d="M4 28l2-8L22 4q1-1 2 0l4 4q1 1 0 2L12 26Z"/>
         <path d="M6 20l6 6-8 2Z" fill="#fff7e7"/><path d="m5 25 2 2-3 1Z" fill="#443c44"/>
@@ -43,7 +47,7 @@
       <symbol id="i-chevron" viewBox="0 0 42 32"><path d="m6 5 11 11-11 11m17-22 11 11-11 11" stroke-width="7"/></symbol>
     </defs>
   </svg>
-  <main id="game" data-phase="ready" aria-label="슈퍼짱의 껌종이 쪽지">
+  <main id="game" data-play="ordered" data-phase="ready" aria-label="슈퍼짱의 껌종이 쪽지">
     <div class="scene" aria-hidden="true">
       <canvas id="snow" width="1080" height="896"></canvas>
     </div>
@@ -55,13 +59,13 @@
         </div>
       </div>
       <div id="pull" class="hit" tabindex="0" role="slider" aria-label="껌을 아래로 당기기" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
-      <div id="hello" hidden>
-        <svg viewBox="0 0 186 149" aria-hidden="true">
-          <defs><linearGradient id="ice" x1=".32" y1=".16" x2=".66" y2="1">
-            <stop stop-color="#fffefa"/><stop offset=".6" stop-color="#f2f8ff"/><stop offset="1" stop-color="#d4eefe"/>
-          </linearGradient></defs>
-          <path fill="url(#ice)" d="M2 106 Q43 114 43 79 C42 31 66 4 111 4 C156 4 182 31 182 80 C182 127 151 146 112 145 Q54 144 2 106Z"/>
-        </svg>
+      <div id="quip" class="speech" aria-hidden="true" hidden>
+        <svg viewBox="0 0 186 149" aria-hidden="true"><use href="#wordBalloon"/></svg>
+        <span class="hand" data-word="tongue"><span>메~롱</span></span>
+        <span class="hand" data-word="fooled"><span>속았지?</span></span>
+      </div>
+      <div id="hello" class="speech" hidden>
+        <svg viewBox="0 0 186 149" aria-hidden="true"><use href="#wordBalloon"/></svg>
         <span class="hand"><span>하나 먹을래?</span></span>
       </div>
     </div>
