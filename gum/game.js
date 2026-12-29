@@ -325,7 +325,7 @@
     try{
       const base=location.protocol==="file:"?publicURL:location.origin+location.pathname;
       // The preview is public and cacheable. The drawing stays in the fragment.
-      return base+"?v=chiptune"+(randomPlay?"&mode=random":"")+encode(ink.bytes(moods.indexOf(mood())));
+      return base+"?v=ding"+(randomPlay?"&mode=random":"")+encode(ink.bytes(moods.indexOf(mood())));
     }catch(e){status(e.message);return ""}
   }
   $("#make").onclick=()=>{
