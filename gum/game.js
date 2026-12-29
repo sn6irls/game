@@ -8,11 +8,12 @@
   const publicURL="https://sn6irls.github.io/game/gum/";
   const moods=["tease","shy","smile","bug"];
   const messages=Letters.messages;
-  const randomPlay=(new URLSearchParams(location.search).get("mode")||game.dataset.play)==="random";
-  // After the first pull, cycle through each numbered set of notes.
+  const randomPlay=game.dataset.play==="random"||new URLSearchParams(location.search).get("mode")==="random";
   const order=messages.tease.flatMap((_,i)=>moods.slice(0,3).map(mood=>({mood,note:messages[mood][i]})));
   const prank={mood:"bug",note:""};
-  const cycle=[...order,prank];
+  // In test mode show the prank and "조아해" first, then the remaining eight notes.
+  const firstShy=order.find(item=>item.mood==="shy");
+  const cycle=[prank,firstShy,...order.filter(item=>item!==firstShy)];
   const quip=$("#quip");
   const voiceLevel=.63; // About 4 dB below the original recordings in the mix.
   let lineTimer,nextQuip="tongue",nextLaugh="laugh1";
@@ -35,7 +36,7 @@
   function decode(hash){
     if(!hash)return null;
     try{
-      if(!/^#g[123]\.[\w-]{1,8000}$/.test(hash))throw Error();
+      if(hash.length>8004||!/^#g[123]\.[\w-]{1,8000}$/.test(hash))throw Error();
       const bin=atob(hash.slice(4).replaceAll("-","+").replaceAll("_","/"));
       const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
       if(!hash.startsWith("#g1.")){
@@ -51,16 +52,12 @@
       notify("잘못된 링크예요.");return null;
     }
   }
-  // A shared gift takes the place of the opening prank. Both are one-shot.
-  gift=decode(location.hash)||prank;
-  let lastWasBug=false;
+  // A gift replaces just the first draw. Random draws are independent, including the opener.
+  gift=decode(location.hash);
   function draw(){
-    const pool=lastWasBug?order:cycle;
-    const result=gift||(randomPlay
-      ?pool[Math.floor(Math.random()*pool.length)]
-      :cycle[drawIndex++%cycle.length]);
+    const result=gift||cycle[randomPlay?Math.floor(Math.random()*cycle.length):drawIndex%cycle.length];
     gift=null;
-    lastWasBug=result.mood==="bug";
+    drawIndex++;
     return result;
   }
   function change(next) {
@@ -294,7 +291,7 @@
       event.preventDefault();(button.querySelector("input")||button).click();
     }
   },{passive:false});
-  window.addEventListener("hashchange",()=>{gift=decode(location.hash);nextQuip="tongue";editor.close();sound.stop();reset()});
+  window.addEventListener("hashchange",()=>{gift=decode(location.hash);drawIndex=0;nextQuip="tongue";editor.close();sound.stop();reset()});
   const mood=()=>$('#editor [name="mood"]:checked').value;
   const copy=$("#copy"),share=$("#share");
   const complete=$("#complete"),back=$("#back");
@@ -323,9 +320,8 @@
   }
   function giftURL(){
     try{
-      const base=location.protocol==="file:"?publicURL:location.origin+location.pathname;
-      // The preview is public and cacheable. The drawing stays in the fragment.
-      return base+"?v=ding"+(randomPlay?"&mode=random":"")+encode(ink.bytes(moods.indexOf(mood())));
+      // Never forward the current URL, its query parameters or an incoming gift.
+      return publicURL+"?v=lot"+(randomPlay?"&mode=random":"")+encode(ink.bytes(moods.indexOf(mood())));
     }catch(e){status(e.message);return ""}
   }
   $("#make").onclick=()=>{
