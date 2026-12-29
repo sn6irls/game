@@ -137,6 +137,96 @@ const Ink = (()=>{
     if(!lines.length)throw Error();
     return lines;
   }
+  // URL-safe six-bit digits. A plain g3 byte stream starts with A, so
+  // compact drawings use the other three two-bit prefixes for their mood.
+  const digits="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+  const bits=(value,width)=>value.toString(2).padStart(width,"0");
+  const gamma=n=>"0".repeat(31-Math.clz32(n))+n.toString(2);
+  function predict(points,i,axis,linear){
+    const last=points[i-1][axis];
+    return linear&&i>1?2*last-points[i-2][axis]:last;
+  }
+  // Pick the shortest representation of each axis separately. A stroke can
+  // use absolute positions, successive steps or changes in those steps.
+  function channel(points,axis){
+    const rest=points.slice(1);
+    if(rest.every(p=>p[axis]===points[0][axis]))return "1111";
+    let best="0111"+rest.map(p=>bits(p[axis],9)).join("");
+    for(const linear of [false,true]){
+      const values=rest.map((p,i)=>{
+        const delta=p[axis]-predict(points,i+1,axis,linear);
+        return delta<0?-2*delta-1:2*delta;
+      });
+      // Order-k Exp-Golomb codes: a variable quotient and k low bits.
+      for(let k=0;k<=6;k++){
+        let size=4;
+        for(const v of values){
+          size+=k+1+2*(31-Math.clz32((v>>k)+1));
+          if(size>=best.length)break;
+        }
+        if(size>=best.length)continue;
+        best=bits((linear?8:0)+k,4);
+        for(const v of values)best+=gamma((v>>k)+1)+(k?bits(v&((1<<k)-1),k):"");
+      }
+    }
+    return best;
+  }
+  function compact(bytes){
+    if(bytes[0]===3)return "b";
+    const lines=unpack(bytes);
+    let data=bits(bytes[0]+1,2)+gamma(lines.length);
+    for(const {points} of lines){
+      data+=gamma(points.length)+bits(points[0][0],9)+bits(points[0][1],9);
+      if(points.length===2)data+=bits(points[1][0],9)+bits(points[1][1],9);
+      if(points.length>2)data+=channel(points,0)+channel(points,1);
+    }
+    let text="";
+    for(let i=0;i<data.length;i+=6)text+=digits[parseInt(data.slice(i,i+6).padEnd(6,"0"),2)];
+    return text;
+  }
+  function expand(text){
+    if(text==="b")return {id:3,strokes:[]};
+    if(!/^[\w-]{4,8000}$/.test(text))throw Error();
+    const data=Array.from(text,ch=>bits(digits.indexOf(ch),6)).join("");
+    let pos=0;
+    function take(n){
+      if(pos+n>data.length)throw Error();
+      const value=parseInt(data.slice(pos,pos+n),2);
+      pos+=n;
+      return value;
+    }
+    function number(){
+      let zeros=0;
+      while(!take(1))if(++zeros>12)throw Error();
+      return (1<<zeros)+(zeros?take(zeros):0);
+    }
+    const id=take(2)-1,count=number(),strokes=[];
+    if(id<0||count>1999)throw Error();
+    let remaining=5999;
+    for(let line=0;line<count;line++){
+      const n=number();
+      remaining-=n+2;
+      if(remaining<0)throw Error();
+      const points=Array.from({length:n},()=>[0,0]);
+      points[0]=[take(9),take(9)];
+      for(let axis=0;axis<2&&n>1;axis++){
+        const mode=n===2?7:take(4),k=mode&7;
+        for(let i=1;i<n;i++){
+          if(mode===7)points[i][axis]=take(9);
+          else if(mode===15)points[i][axis]=points[0][axis];
+          else{
+            const v=((number()-1)<<k)+(k?take(k):0);
+            const delta=v%2?-(v+1)/2:v/2;
+            points[i][axis]=predict(points,i,axis,mode>=8)+delta;
+          }
+        }
+      }
+      if(points.some(([x,y])=>x<0||x>511||y<0||y>287))throw Error();
+      strokes.push({points});
+    }
+    if(data.length-pos>5||data.slice(pos).includes("1"))throw Error();
+    return {id,strokes};
+  }
   // Test the same rounded curves the pencil draws, in logical paper units.
   // Finished strokes are immutable, so undo can reuse both the path and points.
   const radius=16;
@@ -258,5 +348,5 @@ const Ink = (()=>{
     choose(pencil);
     return {hasInk:()=>lines.length>0,bytes:index=>pack(index===3?[]:lines,index)};
   }
-  return {paint,editor,pack,unpack};
+  return {paint,editor,pack,unpack,compact,expand};
 })();

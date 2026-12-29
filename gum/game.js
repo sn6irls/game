@@ -38,13 +38,25 @@
   function closeGreeting(){hello.hidden=true;face.speak(false)}
   // g1 text, g2 colored pen, g3 pencil. Only the URL fragment carries the note.
   function encode(bytes){
-    return "#g3."+btoa(String.fromCharCode(...bytes)).replaceAll("+","-").replaceAll("/","_").replace(/=+$/,"");
+    const plain=btoa(String.fromCharCode(...bytes)).replaceAll("+","-").replaceAll("/","_").replace(/=+$/,"");
+    const small=Ink.compact(bytes);
+    return "#"+(small.length<=plain.length?small:plain);
   }
   function decode(hash){
     if(!hash)return null;
     try{
-      if(hash.length>8004||!/^#g[123]\.[\w-]{1,8000}$/.test(hash))throw Error();
-      const bin=atob(hash.slice(4).replaceAll("-","+").replaceAll("_","/"));
+      if(hash.length>8004)throw Error();
+      // Keep previously shared g1, g2 and g3 links readable.
+      const legacy=/^#g[123]\./.test(hash);
+      const dataPart=hash.slice(legacy?4:1);
+      if(!/^[\w-]{1,8000}$/.test(dataPart))throw Error();
+      if(!legacy&&!dataPart.startsWith("A")){
+        const {id,strokes}=Ink.expand(dataPart);
+        return {mood:moods[id],strokes,note:""};
+      }
+      // Uncompressed pencil notes have at least a mood and one three-byte point.
+      if(!legacy&&dataPart.length<6)throw Error();
+      const bin=atob(dataPart.replaceAll("-","+").replaceAll("_","/"));
       const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
       if(!hash.startsWith("#g1.")){
         const strokes=Ink.unpack(bytes,hash.startsWith("#g2."));
@@ -330,7 +342,7 @@
   function giftURL(){
     try{
       // Never forward the current URL, its query parameters or an incoming gift.
-      return publicURL+"?v=secret"+encode(ink.bytes(moods.indexOf(mood())));
+      return publicURL+encode(ink.bytes(moods.indexOf(mood())));
     }catch(e){status(e.message);return ""}
   }
   $("#make").onclick=()=>{
