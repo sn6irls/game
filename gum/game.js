@@ -14,7 +14,7 @@
   const prank={mood:"bug",note:""};
   const cycle=[...order,prank];
   const quip=$("#quip");
-  let lineTimer,nextQuip="tongue";
+  let lineTimer,nextQuip="tongue",nextLaugh="laugh1";
   let drawIndex=0,gift=null,current,drag=null,phase="ready";
   let invited=true,stage="down",noticeTimer,progress=0,waiting,raf;
   const clamp=n=>Math.max(0,Math.min(1,n));
@@ -138,14 +138,19 @@
       if(bug)sound.play("spring");
       face("tease",bug?null:finishReaction,()=>{
         sound.play(bug?"bubble":"button");
+        sound.play("tease",1,1,reduce&&bug ? .38 : .065);
         if(bug)bugLine();
       });
     }else if(mood==="shy"){
+      // The voice belongs to the flinch. Leave the puff for the spiral eyes.
+      sound.play("shy",1,1,reduce ? .15 : .035);
       face("shy",finishReaction,()=>{
         sound.play("pop",.83);
       });
     }else{
       face("smile",finishReaction);
+      sound.play(nextLaugh);
+      nextLaugh=nextLaugh==="laugh1"?"laugh2":"laugh1";
     }
   }
   function take(){
@@ -271,6 +276,7 @@
     if(phase!=="done")return;
     const bug=current.mood==="bug";
     change("collect");
+    if(reduce)sound.stop();
     sound.play(bug?"button":"collect");
     (bug?$("#prank"):prize).classList.add("collect");
     waiting=setTimeout(()=>{
@@ -317,7 +323,7 @@
     try{
       const base=location.protocol==="file:"?publicURL:location.origin+location.pathname;
       // The preview is public and cacheable. The drawing stays in the fragment.
-      return base+"?v=whirl"+(randomPlay?"&mode=random":"")+encode(ink.bytes(moods.indexOf(mood())));
+      return base+"?v=voices"+(randomPlay?"&mode=random":"")+encode(ink.bytes(moods.indexOf(mood())));
     }catch(e){status(e.message);return ""}
   }
   $("#make").onclick=()=>{
