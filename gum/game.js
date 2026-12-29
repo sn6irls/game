@@ -141,6 +141,8 @@
         if(bug)bugLine();
       });
     }else if(mood==="shy"){
+      // Reduced motion skips the flinch and goes straight to the puff.
+      if(!reduce)sound.play("startle");
       face("shy",finishReaction,()=>{
         sound.play("pop",.83,.76);
         sound.play("shy",1,voiceLevel);
@@ -321,7 +323,7 @@
   function giftURL(){
     try{
       // Never forward the current URL, its query parameters or an incoming gift.
-      return publicURL+"?v=lot"+(randomPlay?"&mode=random":"")+encode(ink.bytes(moods.indexOf(mood())));
+      return publicURL+"?v=peek"+(randomPlay?"&mode=random":"")+encode(ink.bytes(moods.indexOf(mood())));
     }catch(e){status(e.message);return ""}
   }
   $("#make").onclick=()=>{

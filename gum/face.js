@@ -6,8 +6,8 @@ function createFace(canvas, parts, reduce) {
   const ease=x=>1-(1-clamp(x))**3;
   const smooth=x=>{const u=clamp(x);return u*u*(3-2*u)};
   const TAU=2*Math.PI;
-  const length={tease:2190,shy:6900,smile:1420};
-  const shyPop=4300,eyeFrameMs=330;
+  const shyPop=2800,eyeFrameMs=330;
+  const length={tease:2190,shy:shyPop+2600,smile:1420};
   const spiralEyes=["spiral1","spiral2","spiral3"];
   const hairGain=.8,pack=document.querySelector("#pack");
   const gripY=2846,shoulderY=1772,tabHeight=283;
@@ -56,12 +56,13 @@ function createFace(canvas, parts, reduce) {
       // Startle before the eyes dart away. The glances themselves are still.
       const flinch=step(0,78)-step(92,195);
       const tuck=step(18,88)-step(106,184);
-      const side=(t>=300&&t<2200)||(t>=2470&&t<3060)||(t>=3260&&t<3620);
-      const pop=shyPop,pull=step(3710,480)-step(pop,280);
-      const squeeze=step(3900,315)-step(pop,115);
+      // Hold the first glance, then alternate with shorter looks back at the player.
+      const side=(t>=300&&t<1300)||(t>=1480&&t<1840)||(t>=1980&&t<2200);
+      const pop=shyPop,pull=step(pop-590,480)-step(pop,280);
+      const squeeze=step(pop-400,315)-step(pop,115);
       p.blush=.32+.68*step(0,280);
       p.eyes=t>=pop-270?"shut":side?"side":"open";
-      p.mouth=t>=pop?"shock":t>=3740?"tight":"shy";
+      p.mouth=t>=pop?"shock":t>=pop-560?"tight":"shy";
       p.dx=10*pull+10*spring(pop,820);
       p.dy=9*tuck+6*pull+12*squeeze-29*spring(pop,670);
       p.tilt=-.012*tuck+.017*pull-.035*spring(pop,820);
