@@ -8,24 +8,31 @@
   const publicURL="https://sn6irls.github.io/game/gum/";
   const moods=["tease","shy","smile","bug"];
   const messages=Letters.messages;
-  const randomPlay=game.dataset.play==="random"||new URLSearchParams(location.search).get("mode")==="random";
-  const order=messages.tease.flatMap((_,i)=>moods.slice(0,3).map(mood=>({mood,note:messages[mood][i]})));
-  const prank={mood:"bug",note:""};
-  // In test mode show the prank and "조아해" first, then the remaining eight notes.
-  const firstShy=order.find(item=>item.mood==="shy");
-  const cycle=[prank,firstShy,...order.filter(item=>item!==firstShy)];
+  const results=[
+    {mood:"bug",note:""},
+    ...moods.slice(0,3).flatMap(mood=>messages[mood].map(note=>({mood,note})))
+  ];
   const quip=$("#quip");
   const voiceLevel=.63; // About 4 dB below the original recordings in the mix.
   let lineTimer,nextQuip="tongue",nextLaugh="laugh1";
-  let drawIndex=0,gift=null,current,drag=null,phase="ready";
+  let gift=null,current,drag=null,phase="ready";
   let invited=true,stage="down",noticeTimer,progress=0,waiting,raf;
   const clamp=n=>Math.max(0,Math.min(1,n));
   const drawPaper=makePaper(wrapper);
   let grip=.5;
-  function notify(s){
-    const toast=$("#toast");toast.textContent=s;toast.hidden=false;
-    clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>toast.hidden=true,2600);
+  const toast=$("#toast");
+  function dismissNotice(){
+    clearTimeout(noticeTimer);
+    toast.hidden=true;
   }
+  function notify(text,duration=2600){
+    dismissNotice();
+    // The modal is in the top layer. A sibling of the dialog would be behind it.
+    (editor.open?editor:document.body).append(toast);
+    toast.textContent=text;toast.hidden=false;
+    noticeTimer=setTimeout(dismissNotice,duration);
+  }
+  editor.addEventListener("close",()=>{if(editor.contains(toast))dismissNotice()});
   const sound=createGumAudio($("#sound"));
   const face=createFace($("#chan"),$("#parts"),reduce);
   function closeGreeting(){hello.hidden=true;face.speak(false)}
@@ -55,9 +62,8 @@
   // A gift replaces just the first draw. Random draws are independent, including the opener.
   gift=decode(location.hash);
   function draw(){
-    const result=gift||cycle[randomPlay?Math.floor(Math.random()*cycle.length):drawIndex%cycle.length];
+    const result=gift||results[Math.floor(Math.random()*results.length)];
     gift=null;
-    drawIndex++;
     return result;
   }
   function change(next) {
@@ -293,7 +299,7 @@
       event.preventDefault();(button.querySelector("input")||button).click();
     }
   },{passive:false});
-  window.addEventListener("hashchange",()=>{gift=decode(location.hash);drawIndex=0;nextQuip="tongue";editor.close();sound.stop();reset()});
+  window.addEventListener("hashchange",()=>{gift=decode(location.hash);nextQuip="tongue";editor.close();sound.stop();reset()});
   const mood=()=>$('#editor [name="mood"]:checked').value;
   const copy=$("#copy"),share=$("#share");
   const complete=$("#complete"),back=$("#back");
@@ -309,6 +315,7 @@
     status("");
   }
   function view(url=""){
+    dismissNotice();
     sendURL=url;
     const sending=!!url;
     link.hidden=true;link.value="";
@@ -323,7 +330,7 @@
   function giftURL(){
     try{
       // Never forward the current URL, its query parameters or an incoming gift.
-      return publicURL+"?v=peek"+(randomPlay?"&mode=random":"")+encode(ink.bytes(moods.indexOf(mood())));
+      return publicURL+"?v=secret"+encode(ink.bytes(moods.indexOf(mood())));
     }catch(e){status(e.message);return ""}
   }
   $("#make").onclick=()=>{
@@ -354,7 +361,7 @@
   }
   copy.onclick=async()=>{
     const url=sendURL;if(!url)return;
-    status("");let ok=false;
+    dismissNotice();status("");let ok=false;
     try{await navigator.clipboard.writeText(url);ok=true}
     catch{
       if(url!==sendURL||!editor.open)return;
@@ -364,6 +371,7 @@
     if(url!==sendURL||!editor.open)return;
     if(ok){
       link.hidden=true;copy.focus({preventScroll:true});
+      notify("복사완료!",1600);
     }else status("주소를 복사해 주세요.");
   };
   share.onclick=async()=>{

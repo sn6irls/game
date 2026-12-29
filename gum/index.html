@@ -7,27 +7,27 @@
   <meta name="theme-color" content="#eaf3f4">
   <meta name="referrer" content="no-referrer">
   <title>하나 먹을래?</title>
-  <meta name="description" content="슈퍼짱의 껌종이 쪽지">
+  <meta name="description" content="슈퍼짱의 비밀쪽지">
   <meta property="og:title" content="하나 먹을래?">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:description" content="슈퍼짱의 껌종이 쪽지">
-  <meta property="og:image" content="https://sn6irls.github.io/game/gum/assets/super-invite.jpg">
+  <meta property="og:description" content="슈퍼짱의 비밀쪽지">
+  <meta property="og:image" content="https://sn6irls.github.io/game/gum/assets/secret-invite.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:alt" content="슈퍼짱이 웃으며 “하나 먹을래?”라고 묻는 모습">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="하나 먹을래?">
-  <meta name="twitter:description" content="슈퍼짱의 껌종이 쪽지">
-  <meta name="twitter:image" content="https://sn6irls.github.io/game/gum/assets/super-invite.jpg">
+  <meta name="twitter:description" content="슈퍼짱의 비밀쪽지">
+  <meta name="twitter:image" content="https://sn6irls.github.io/game/gum/assets/secret-invite.jpg">
   <meta name="twitter:image:alt" content="슈퍼짱이 웃으며 “하나 먹을래?”라고 묻는 모습">
   <link rel="preload" href="assets/classroom.webp?v=snowday" as="image">
   <link rel="preload" href="assets/stick.webp" as="image">
   <link rel="preload" href="assets/buttons.webp" as="image">
-  <link rel="preload" href="assets/super-parts.webp?v=whirl" as="image">
+  <link rel="preload" href="assets/super-sprites.webp" as="image">
   <link rel="icon" type="image/png" href="assets/windowsxp.png?v=xpflag">
-  <link rel="stylesheet" href="game.css?v=gleam">
+  <link rel="stylesheet" href="game.css?v=secret">
   <script src="super-parts.js?v=whirl" defer></script>
   <script src="face.js?v=peek" defer></script>
   <script src="materials.js?v=fold" defer></script>
@@ -37,13 +37,13 @@
   <script src="letters.js?v=breeze" defer></script>
   <script src="bgm-503460.js?v=chiptune" defer></script>
   <script src="sound.js?v=peek" defer></script>
-  <script src="game.js?v=peek" defer></script>
+  <script src="game.js?v=secret" defer></script>
 </head>
 <body>
-  <img id="parts" src="assets/super-parts.webp?v=whirl" alt="" hidden>
-  <img id="foilDown" src="assets/foil-down.png" alt="" hidden>
-  <img id="foilUp" src="assets/foil-up.png" alt="" hidden>
-  <img id="paperSheet" src="assets/paper.png" alt="" hidden>
+  <img id="parts" src="assets/super-sprites.webp" alt="" hidden>
+  <img id="foilDown" src="assets/foil-down.webp" alt="" hidden>
+  <img id="foilUp" src="assets/foil-up.webp" alt="" hidden>
+  <img id="paperSheet" src="assets/paper.webp" alt="" hidden>
   <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <defs>
           <linearGradient id="ice" x1=".32" y1=".16" x2=".66" y2="1">
@@ -66,7 +66,7 @@
       </symbol>
     </defs>
   </svg>
-  <main id="game" data-play="ordered" data-phase="ready" aria-label="슈퍼짱의 껌종이 쪽지">
+  <main id="game" data-play="random" data-phase="ready" aria-label="슈퍼짱의 비밀쪽지">
     <div class="scene" aria-hidden="true">
       <canvas id="snow" width="1080" height="896"></canvas>
     </div>
