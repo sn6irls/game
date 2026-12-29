@@ -11,12 +11,58 @@ function createGumAudio(button){
     button.setAttribute("aria-pressed",String(enabled));
     button.title=enabled?"소리 끄기":"소리 켜기";
   }
+  const musicLevel=.18;
+  const spoken=new Set(["tease","shy","laugh1","laugh2"]);
+  let musicGain;
+
+  // Keep the loop separate from short effects so a replay never restarts the song.
+  async function startMusic(){
+    if(typeof gumBgmMp3==="undefined")return;
+    try{
+      const raw=atob(gumBgmMp3),bytes=new Uint8Array(raw.length);
+      for(let n=0;n<raw.length;n++)bytes[n]=raw.charCodeAt(n);
+      const buffer=await context.decodeAudioData(bytes.buffer);
+      const track=context.createBufferSource();
+      track.buffer=buffer;
+      track.loop=true;
+      // Skip the encoder padding without cutting the final decay.
+      track.loopStart=.045;
+      track.loopEnd=buffer.duration-.02;
+      const now=context.currentTime;
+      musicGain=context.createGain();
+      musicGain.gain.setValueAtTime(0,now);
+      musicGain.gain.linearRampToValueAtTime(musicLevel,now+.38);
+      track.connect(musicGain);
+      musicGain.connect(context.destination);
+      track.start(now,track.loopStart);
+    }catch(error){
+      console.warn("배경음악을 재생할 수 없어요.",error);
+    }
+  }
+  function lowerMusic(start,duration){
+    if(!musicGain)return;
+    const level=musicGain.gain,now=context.currentTime;
+    level.cancelScheduledValues(now);
+    level.setTargetAtTime(.115,now,.025);
+    level.setTargetAtTime(musicLevel,start+duration,.14);
+  }
   function unlock(){
     if(!Context||!enabled||document.hidden)return;
     try{
-      context??=new Context();
+      if(!context){
+        context=new Context();
+        startMusic();
+      }
       if(context.state!=="running")context.resume().catch(()=>{});
     }catch{}
+  }
+  function pause(){
+    stop();
+    if(context)context.suspend().catch(()=>{});
+  }
+  function visibility(){
+    if(document.hidden)pause();
+    else if(context&&enabled)context.resume().catch(()=>{});
   }
   function sample(name){
     if(buffers.has(name))return buffers.get(name);
@@ -48,7 +94,9 @@ function createGumAudio(button){
       src.connect(gain);gain.connect(context.destination);
       voices.add(src);
       src.onended=()=>{voices.delete(src);src.disconnect();gain.disconnect()};
-      src.start(context.currentTime+delay);
+      const start=context.currentTime+delay;
+      src.start(start);
+      if(spoken.has(name))lowerMusic(start,src.buffer.duration/rate);
     }catch{}
   }
   function stop(){
@@ -59,12 +107,14 @@ function createGumAudio(button){
   for(const event of ["pointerdown","touchend","keydown","click"]){
     document.addEventListener(event,unlock,{capture:true,passive:true});
   }
-  document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
+  document.addEventListener("visibilitychange",visibility);
+  window.addEventListener("pagehide",pause);
+  window.addEventListener("pageshow",visibility);
   button.onclick=()=>{
     enabled=!enabled;
     try{localStorage.setItem(setting,enabled?"on":"off")}catch{}
     draw();
-    if(enabled){unlock();play("button")}else stop();
+    if(enabled){unlock();play("button")}else pause();
   };
   return {play,stop,mark};
 }
