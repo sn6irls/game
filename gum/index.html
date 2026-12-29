@@ -11,21 +11,22 @@
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ko_KR">
   <meta property="og:description" content="슈퍼짱의 껌종이 쪽지">
-  <meta property="og:image" content="https://sn6irls.github.io/game/gum/assets/super-face.jpg">
+  <meta property="og:image" content="https://sn6irls.github.io/game/gum/assets/super-invite.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:type" content="image/jpeg">
-  <meta property="og:image:alt" content="교실에서 노란 후드티를 입고 웃는 슈퍼짱">
+  <meta property="og:image:alt" content="슈퍼짱이 웃으며 “하나 먹을래?”라고 묻는 모습">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="하나 먹을래?">
   <meta name="twitter:description" content="슈퍼짱의 껌종이 쪽지">
-  <meta name="twitter:image" content="https://sn6irls.github.io/game/gum/assets/super-face.jpg">
+  <meta name="twitter:image" content="https://sn6irls.github.io/game/gum/assets/super-invite.jpg">
+  <meta name="twitter:image:alt" content="슈퍼짱이 웃으며 “하나 먹을래?”라고 묻는 모습">
   <link rel="preload" href="assets/classroom.webp?v=snowday" as="image">
   <link rel="preload" href="assets/stick.webp" as="image">
   <link rel="preload" href="assets/buttons.webp" as="image">
   <link rel="preload" href="assets/super-parts.webp?v=whirl" as="image">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg?v=pencil">
-  <link rel="stylesheet" href="game.css?v=whirl">
+  <link rel="stylesheet" href="game.css?v=gleam">
   <script src="super-parts.js?v=whirl" defer></script>
   <script src="face.js?v=whirl" defer></script>
   <script src="materials.js?v=fold" defer></script>
@@ -33,8 +34,8 @@
   <script src="ink.js?v=whirl" defer></script>
   <script src="snow.js?v=snowday" defer></script>
   <script src="letters.js?v=breeze" defer></script>
-  <script src="sound.js?v=voices" defer></script>
-  <script src="game.js?v=voices" defer></script>
+  <script src="sound.js?v=gleam" defer></script>
+  <script src="game.js?v=gleam" defer></script>
 </head>
 <body>
   <img id="parts" src="assets/super-parts.webp?v=whirl" alt="" hidden>
@@ -103,13 +104,6 @@
       </svg>
       <img src="assets/bug.webp" alt="">
     </div>
-    <button id="sound" type="button" aria-label="소리" aria-pressed="true" hidden>
-      <svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
-        <path d="M3 9h4l5-4.5v15L7 15H3Z" fill="currentColor"/>
-        <path class="waves" d="M15 8.5q3.7 3.5 0 7M18.6 5.4q6.2 6.6 0 13.2"/>
-        <path class="muted" d="m16 9 5.5 6m0-6L16 15"/>
-      </svg>
-    </button>
     <div id="againRow" hidden>
       <button id="again" class="sticker"><span class="hand" data-sign="again"><span>다시 뽑기</span></span></button>
       <button id="make" class="sticker"><span class="hand" data-sign="make"><span>쪽지쓰기</span></span></button>
@@ -119,6 +113,13 @@
   <dialog id="editor" aria-labelledby="editorTitle">
     <div class="sheet">
       <div class="topline">
+        <button class="round btn" id="sound" type="button" aria-label="소리" aria-pressed="true" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
+            <path d="M3 9h4l5-4.5v15L7 15H3Z" fill="currentColor"/>
+            <path class="waves" d="M15 8.5q3.7 3.5 0 7M18.6 5.4q6.2 6.6 0 13.2"/>
+            <path class="muted" d="m16 9 5.5 6m0-6L16 15"/>
+          </svg>
+        </button>
         <button class="round btn" id="back" aria-label="쪽지 수정" hidden><svg class="icon"><use href="#i-back"/></svg></button>
         <h2 id="editorTitle"><span class="hand" data-sign="make"><span>쪽지쓰기</span></span><span class="hand" data-sign="send"><span>친구한테 보내기</span></span></h2>
         <button class="round btn" id="close" aria-label="닫기"><svg class="icon"><use href="#i-close"/></svg></button>

@@ -14,6 +14,7 @@
   const prank={mood:"bug",note:""};
   const cycle=[...order,prank];
   const quip=$("#quip");
+  const voiceLevel=.63; // About 4 dB below the original recordings in the mix.
   let lineTimer,nextQuip="tongue",nextLaugh="laugh1";
   let drawIndex=0,gift=null,current,drag=null,phase="ready";
   let invited=true,stage="down",noticeTimer,progress=0,waiting,raf;
@@ -137,19 +138,19 @@
     if(bug||mood==="tease"){
       if(bug)sound.play("spring");
       face("tease",bug?null:finishReaction,()=>{
-        sound.play(bug?"bubble":"button");
-        sound.play("tease",1,1,reduce&&bug ? .38 : .065);
+        // Reduced motion skips inflation. Avoid a burst directly on extraction.
+        if(!reduce)sound.play("burst");
+        sound.play("tease",1,voiceLevel,reduce&&bug ? .38 : .085);
         if(bug)bugLine();
       });
     }else if(mood==="shy"){
-      // The voice belongs to the flinch. Leave the puff for the spiral eyes.
-      sound.play("shy",1,1,reduce ? .15 : .035);
       face("shy",finishReaction,()=>{
-        sound.play("pop",.83);
+        sound.play("pop",.83,.76);
+        sound.play("shy",1,voiceLevel);
       });
     }else{
       face("smile",finishReaction);
-      sound.play(nextLaugh);
+      sound.play(nextLaugh,1,voiceLevel);
       nextLaugh=nextLaugh==="laugh1"?"laugh2":"laugh1";
     }
   }
@@ -171,6 +172,7 @@
     prize.hidden=false;wrapper.classList.add("reflecting");fold(0);prize.classList.add("arrive");fit();
     waiting=setTimeout(()=>{
       prize.classList.remove("arrive");change("unfold");wrapper.focus({preventScroll:true});
+      sound.play("glint");
     },reduce?30:475);
   }
   function finishFold(){
@@ -212,7 +214,7 @@
   }
   function update(k){
     if(!progress&&k>0){
-      if(phase==="ready")sound.play("foil",.72);
+      if(phase==="ready")sound.play("foil");
       else if(phase==="unfold")sound.play(stage);
     }
     progress=k>.984?1:clamp(k);
@@ -323,7 +325,7 @@
     try{
       const base=location.protocol==="file:"?publicURL:location.origin+location.pathname;
       // The preview is public and cacheable. The drawing stays in the fragment.
-      return base+"?v=voices"+(randomPlay?"&mode=random":"")+encode(ink.bytes(moods.indexOf(mood())));
+      return base+"?v=gleam"+(randomPlay?"&mode=random":"")+encode(ink.bytes(moods.indexOf(mood())));
     }catch(e){status(e.message);return ""}
   }
   $("#make").onclick=()=>{

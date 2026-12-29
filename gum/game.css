@@ -16,11 +16,8 @@ img,svg{display:block;pointer-events:none;-webkit-user-drag:none}
 .scene{position:absolute;top:0;left:50%;transform:translateX(-50%);height:100%;aspect-ratio:27/40;pointer-events:none;background:url(assets/classroom.webp?v=snowday) center/100% 100% no-repeat}
 #snow{display:block;width:100%;height:auto}
 .icon{height:1.32em;width:1.32em;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none;flex-shrink:0}
-#sound{position:absolute;right:1.6cqw;top:1.6cqw;width:clamp(44px,11cqw,54px);aspect-ratio:1;display:grid;place-items:center;color:#3274b7;border-radius:50%}
-#sound .icon{width:82%;height:82%;padding:16%;border-radius:50%;background:#fffefaf0;box-shadow:0 1.5px #4b8ac7,0 1px 5px #102d5c30;stroke-width:2}
-#sound[aria-pressed=true] .muted,#sound[aria-pressed=false] .waves{display:none}
+#editor.sending #sound,#sound[aria-pressed=true] .muted,#sound[aria-pressed=false] .waves{display:none}
 #sound[aria-pressed=false]{color:#708da7}
-#sound:active{transform:translateY(1px)}
 #rig{position:absolute;height:100%;aspect-ratio:7/10;left:calc(50% - 35cqh);top:0;pointer-events:none}
 @media (prefers-reduced-motion:no-preference){
   #game.loaded #rig{animation:enterClass .66s cubic-bezier(.22,.72,.25,1)}
@@ -77,9 +74,10 @@ img,svg{display:block;pointer-events:none;-webkit-user-drag:none}
 @keyframes foilShine{0%{background-position:100% 0}54%,100%{background-position:0 0}}
 .lip{position:absolute;width:10cqw;height:6cqw;left:50%;top:66.666%;transform:translate(-50%,-16%);z-index:2;pointer-events:none}
 .lip .icon{bottom:.1cqw;width:5.7cqw;height:5.7cqw;left:calc(50% - 2.85cqw)}
-#prank{position:absolute;width:26cqh;height:26cqh;left:50%;translate:-50% 0;top:67%;pointer-events:none;transform:translateY(-50%);animation:leap .59s cubic-bezier(.2,.79,.32,1.12)}
+/* The slanted body rests along the box, with the head at the foil slot. */
+#prank{position:absolute;width:26cqh;height:26cqh;left:calc(50% + var(--gum-x) + 1.35cqh);translate:-50% 0;top:67%;pointer-events:none;transform:translateY(-50%);animation:leap .59s cubic-bezier(.2,.79,.32,1.12)}
 #prank img{position:relative;width:100%;height:100%;object-fit:contain;animation:jitter .12s 14 alternate;filter:drop-shadow(0 .6cqw .45cqw #17293b36)}
-.burst{position:absolute;top:-15%;left:-25%;width:150%;height:130%;transform:rotate(-7deg);filter:drop-shadow(0 .8cqw .4cqw #203b6344)}
+.burst{position:absolute;scale:.78;top:-15%;left:-25%;width:150%;height:130%;transform:rotate(-7deg);filter:drop-shadow(0 .8cqw .4cqw #203b6344)}
 
 /* The printed text remains available for screen readers and slow connections. */
 .hand{display:inline-grid;place-items:center;vertical-align:middle}
@@ -90,6 +88,7 @@ img,svg{display:block;pointer-events:none;-webkit-user-drag:none}
 .speech{position:absolute;top:36%;translate:0 -70%;right:calc(50% - min(49cqw,25cqh));width:min(calc(63cqw - 10.5cqh),21cqh);aspect-ratio:186/149;color:#35a8df;font:6cqw/1.1 Gaegu,sans-serif;text-align:center;pointer-events:none;transform-origin:8% 72%;animation:greet 1.45s both}
 .speech svg{width:100%;height:100%;filter:drop-shadow(0 .55cqw .6cqw #37254530)}
 .speech .hand{position:absolute;width:55%;left:33%;top:50%;transform:translateY(-48%);text-shadow:0 1px white;word-break:keep-all}
+#hello{right:calc(50% - min(48.5cqw,27cqh))}
 #hello .hand{width:61%;left:30.5%;top:48%}
 .speech canvas{filter:drop-shadow(0 .25cqw 0 #fff9)}
 .sticker{display:grid;place-items:center;position:relative;color:#285a9c;font:bold 6.4cqw/1 Gaegu,sans-serif;white-space:nowrap;transition:transform .13s ease,filter .13s ease;filter:drop-shadow(0 2px 2px #173d683d);border-radius:5cqw;min-height:44px}
@@ -161,6 +160,6 @@ fieldset{margin:0;padding:0;border:0;min-width:0}
 @keyframes nudge{0%,100%{translate:0 -6%}45%{translate:0 11%}}
 @keyframes up{from{opacity:0;translate:0 20px}to{opacity:1;translate:0 0}}
 @keyframes arrive{from{transform:translate(var(--gum-x),calc(25.7cqh - 2.05625cqw - 50%)) rotate(-90deg) scale(.36,.66);opacity:.5}65%{transform:translateY(-4%) rotate(3deg) scale(1.015)}to{transform:none}}
-@keyframes leap{0%{transform:translate(var(--gum-x),-16.5%) scale(.12)}42%{transform:translate(-1%,-54%) rotate(-21deg) scale(1.6)}70%{transform:translateY(-50%) rotate(9deg) scale(.81)}100%{transform:translateY(-50%)}}
+@keyframes leap{0%{transform:translate(-1.35cqh,-23%) scale(.12)}42%{transform:translate(-1%,-54%) rotate(-21deg) scale(1.6)}70%{transform:translateY(-50%) rotate(9deg) scale(.81)}100%{transform:translateY(-50%)}}
 @keyframes jitter{0%{transform:rotate(-6deg) translateY(-2%)}100%{transform:rotate(5deg) translateY(1%)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition:none!important}.speech{animation:none;opacity:1}}
